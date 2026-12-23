@@ -2,6 +2,19 @@
 
 # Cube Academy V43 – Installation und Betrieb
 
+## Server über Git aktualisieren (ab V44.1)
+
+Der Server holt neue Versionen selbst aus dem Git-Branch `main`. Dateien nicht von Hand auf den Server kopieren.
+
+1. Änderungen committen und nach GitHub übertragen.
+2. Auf dem Server als root `cube-update` ausführen. Vorher ansehen: `cube-update --status`. Nur bauen und prüfen: `cube-update --nur-bauen`.
+
+`deploy/update-from-git.sh` baut abgeschottet ohne Zugriff auf Zugangsdaten, prüft Build, Datenbank und Mailserver mit dem Dienstkonto, erstellt eine Sicherung und schaltet erst dann um. Bis dahin läuft die alte Version. Startet die neue nicht, wird die vorherige wieder eingeschaltet. Jede Version liegt unter `/opt/cube-academy/releases/<Version>-<Commit>`.
+
+Einmalig einrichten: `/usr/local/sbin/cube-update` mit dem Inhalt `#!/bin/sh` und `exec bash /opt/cube-academy/current/deploy/update-from-git.sh "$@"`. Vorausgesetzt werden git, corepack, python3 und `/usr/local/sbin/cube-backup`.
+
+Ändert eine Version die Datenbank-Templates, zusätzlich `scripts/init-db.mjs` mit temporären Bootstrap-Zugangsdaten ausführen (ADMINISTRATION-V44.md). Das macht `cube-update` absichtlich nicht.
+
 ## Upgrade von V42 (Closed Beta)
 
 Keine neue Collection und keine Template-Migration: das optionale Feedback wird additiv in `playerProgress.profile.beta` gespeichert. Bestehende Konten und Lernstände bleiben erhalten. Für die echte geschlossene Testphase **bewusst** `BETA_MODE=closed`, `BETA_INVITE_KEY` und `BETA_ALLOWED_EMAILS` setzen, vorhandene Beta-Admins in die Liste aufnehmen. Offener Modus bleibt aus Kompatibilitätsgründen möglich. Kein echter Backend-Zugang in der statischen Vorschau. Ablauf, Startwächter, Einladungserzeugung und Datenschutz im [Beta-Betriebshandbuch](BETA-RUNBOOK.md).

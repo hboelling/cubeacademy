@@ -5,3 +5,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Lokale Schlüsseldatei, darf nie ins Repository
+nse.txt

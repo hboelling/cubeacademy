@@ -1,6 +1,6 @@
 import {loadLocalEnv,readConfig} from '../backend/config.mjs';
 import {ObjyClient,readOrCreate} from '../backend/objy.mjs';
-import {definitions,legacyPlayerTemplate,legacyCompetitionTemplate} from '../backend/templates.mjs';
+import {definitions,legacyPlayerTemplate,legacyCompetitionTemplate,legacySettingsTemplate} from '../backend/templates.mjs';
 import {strictServiceUser,serviceUserObject} from '../backend/service-permissions.mjs';
 import {isDeepStrictEqual} from 'node:util';
 loadLocalEnv();
@@ -27,6 +27,7 @@ try{
    else if(!isDeepStrictEqual(meta.template,d.template)){
     if(d.name==='players'&&isDeepStrictEqual(meta.template,legacyPlayerTemplate)){await admin.call(path,'PUT',{...meta,template:d.template,indexes:[...new Set([...(meta.indexes||[]),...d.indexes])]});console.log('Spieler-Template additiv auf 1.1 aktualisiert.');}
     else if(d.name==='competitionEvents'&&isDeepStrictEqual(meta.template,legacyCompetitionTemplate)){await admin.call(path,'PUT',{...meta,template:d.template,indexes:[...new Set([...(meta.indexes||[]),...d.indexes])]});console.log('Wettbewerb-Template additiv auf 1.1 aktualisiert.');}
+    else if(d.name==='adminSettings'&&isDeepStrictEqual(meta.template,legacySettingsTemplate)){await admin.call(path,'PUT',{...meta,template:d.template,indexes:[...new Set([...(meta.indexes||[]),...d.indexes])]});console.log('Einstellungs-Template additiv auf 1.1 aktualisiert.');}
     else throw Error('TEMPLATE_VERSION_CONFLICT:'+d.name);
    }
   }

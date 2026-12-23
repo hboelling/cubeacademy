@@ -1,5 +1,6 @@
 import {AdminService,adminSettings,validateAdminSchema} from './admin.mjs';
 import {closedBeta} from './beta-access.mjs';
+import {BetaInvites} from './beta-invites.mjs';
 import {PrivacyService,isAccountAdmin} from './privacy.mjs';
 import {pilotReport,isPilotAdmin} from './pilot-report.mjs';
 import {PhysicalService} from './physical.mjs';
@@ -25,12 +26,16 @@ export async function buildApi(config,{db,mailer,monitor,drain}={}){
   res.writeHead(path==='/api/v1/account'&&req.method==='GET'?200:503,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
   res.end(JSON.stringify(path==='/api/v1/account'?{enabled:false,account:null}:{error:'OBJYDB_NOT_CONFIGURED'}));return true;
  };handler.ready=readinessCheck(null);handler.close=()=>{};return handler;}
+ // Admissions change at runtime; never write them into the caller's configuration.
+ if(config.beta)config={...config,beta:{...config.beta}};
  db??=new ObjyClient({...config,monitor});mailer??=await createMailer(config,process.env,monitor);
  const probe=await db.read('academyConfig','academy-v1');
  if(!probe||probe.data.schemaVersion!==1)throw Error('DATABASE_NOT_INITIALIZED: npm run db:init');
+ const invites=new BetaInvites(db,config);
  const auth=new AuthService(db,mailer,config),game=new GameService(db),duel=new DuelService(db),competition=new CompetitionService(db),physical=new PhysicalService(db),privacy=new PrivacyService(db,config);
- const admin=config.adminCenter?.enabled?new AdminService(db,config,monitor):null;
+ const admin=config.adminCenter?.enabled?new AdminService(db,config,monitor,{mailer,invites}):null;
  if(admin)await validateAdminSchema(db);
+ await invites.load();
  const limit=createRateLimiter();const handler=async(req,res,path)=>{
   if(!path.startsWith(PREFIX))return false;
   const json=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));return true;};
@@ -82,10 +87,10 @@ export async function buildApi(config,{db,mailer,monitor,drain}={}){
    if(path.startsWith('/api/v1/admin/')){
     if(!admin)fail(403,'FORBIDDEN');
     const action=path.slice('/api/v1/admin/'.length);
-    const routes={unlock:'unlock',lock:'lock',dashboard:'dashboard',players:'players','player-state':'playerState','revoke-sessions':'revokeSessions',events:'events','event-state':'eventState',settings:'settings','settings-update':'updateSettings',audit:'auditPage',learning:'learning'};
+    const routes={unlock:'unlock',lock:'lock',dashboard:'dashboard',players:'players','player-state':'playerState','revoke-sessions':'revokeSessions',events:'events','event-state':'eventState',settings:'settings','settings-update':'updateSettings',audit:'auditPage',learning:'learning',invites:'inviteList',invite:'invite','invite-revoke':'revokeInvite'};
     if(!Object.hasOwn(routes,action))fail(404,'NOT_FOUND');
     limit('admin:'+session.player._id,60);
-    if(['unlock','player-state','revoke-sessions','event-state','settings-update'].includes(action))limit('adminPassword:'+session.player._id,6);
+    if(['unlock','player-state','revoke-sessions','event-state','settings-update','invite','invite-revoke'].includes(action))limit('adminPassword:'+session.player._id,6);
     if(action==='learning')limit('adminLearning:'+session.player._id,4);
     return json(200,await admin[routes[action]](session,input));
    }

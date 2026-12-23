@@ -1,7 +1,7 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {singleMailbox} from './mail.mjs';
 
-export const BETA_MAX_DAYS=30;
+export const BETA_MAX_DAYS=30,BETA_MAX_ADDRESSES=100;
 const DAY=86400000;
 export function readBetaConfig(env){
  const mode=env.BETA_MODE||'open';
@@ -10,11 +10,11 @@ export function readBetaConfig(env){
  const inviteKey=env.BETA_INVITE_KEY||'';
  if(!/^[a-f0-9]{64}$/i.test(inviteKey)||/^([a-f0-9])\1{63}$/i.test(inviteKey))throw Error('INVALID_BETA_INVITE_KEY');
  const allowedEmails=[...new Set((env.BETA_ALLOWED_EMAILS||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))];
- if(!allowedEmails.length||allowedEmails.length>100||allowedEmails.some(email=>!singleMailbox(email)))throw Error('INVALID_BETA_ALLOWED_EMAILS');
+ if(!allowedEmails.length||allowedEmails.length>BETA_MAX_ADDRESSES||allowedEmails.some(email=>!singleMailbox(email)))throw Error('INVALID_BETA_ALLOWED_EMAILS');
  return {mode,inviteKey,allowedEmails};
 }
 export const closedBeta=config=>config?.beta?.mode==='closed';
-export const betaAllowed=(config,email)=>!closedBeta(config)||(config.beta.allowedEmails||[]).includes(email);
+export const betaAllowed=(config,email)=>!closedBeta(config)||(config.beta.allowedEmails||[]).includes(email)||config.beta.invited?.has(email)===true;
 function mac(config,email,expiry){
  return createHmac('sha256',Buffer.from(config.beta.inviteKey,'hex')).update(JSON.stringify(['cube-academy-beta-v1',config.db,email,expiry])).digest();
 }

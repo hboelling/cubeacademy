@@ -383,7 +383,8 @@ const app=createApp({
   catch(e){syncMessage.value=errorText(e);}
   finally{authBusy.value=false;}
  }
- function readMailFragment(){const h=location.hash;const m=h.match(/^#(confirm|reset)=([a-f0-9]{64}\.[a-f0-9]{64})$/);if(m){historyReplace();mailToken.value=m[2];authMode.value=m[1];authOpen.value=true;}}
+ function readMailFragment(){const h=location.hash;const m=h.match(/^#(confirm|reset)=([a-f0-9]{64}\.[a-f0-9]{64})$/);if(m){historyReplace();mailToken.value=m[2];authMode.value=m[1];authOpen.value=true;}
+  const invite=h.match(/^#invite=(v1\.\d{10,11}\.[A-Za-z0-9_-]{43})$/);if(invite){historyReplace();setAuthMode('register');authInvite.value=invite[1];authMessage.value='Dein Einladungscode ist eingetragen. Verwende die E-Mail-Adresse, an die deine Einladung ging.';authOpen.value=true;}}
  function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search);}
 
  const solved=computed(()=>cube.value.isSolved()),goalReached=computed(()=>exercise.value?exercise.value.test(state.value):solved.value),next=computed(()=>plan.value[0]),hint=computed(()=>next.value?description(next.value):null),correct=computed(()=>stickerCorrect(state.value)),completeFaces=computed(()=>fullFaces(state.value)),progress=computed(()=>goalReached.value?100:total.value?Math.round(done.value/total.value*100):0),elapsed=computed(()=>String(Math.floor(clock.value/60)).padStart(2,'0')+':'+String(clock.value%60).padStart(2,'0'));

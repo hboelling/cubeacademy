@@ -2,7 +2,8 @@ import {createHmac,randomUUID} from 'node:crypto';
 import {rolesFor} from './admin-config.mjs';
 import {matchingStep} from './admin-totp.mjs';
 import {digest,emailId,normalizeEmail} from './auth.mjs';
-import {singleMailbox} from './mail.mjs';
+import {BETA_MAX_ADDRESSES,BETA_MAX_DAYS,closedBeta,issueBetaInvite} from './beta-access.mjs';
+import {invitation,singleMailbox} from './mail.mjs';
 import {fail} from './errors.mjs';
 import {readOrCreate,mutate,ObjyError} from './objy.mjs';
 import {PrivacyService} from './privacy.mjs';
@@ -21,7 +22,7 @@ export async function validateAdminSchema(db){
  for(const c of ['adminSecurity','adminAudit','adminSettings'])await db.search(c,{$limit:1});
 }
 export class AdminService{
- constructor(db,config,monitor,now=Date.now){this.db=db;this.config=config;this.monitor=monitor;this.now=now;this.privacy=new PrivacyService(db,config,now);}
+ constructor(db,config,monitor,{mailer,invites,now=Date.now}={}){this.mailer=mailer;this.invites=invites;this.db=db;this.config=config;this.monitor=monitor;this.now=now;this.privacy=new PrivacyService(db,config,now);}
  async identity(session,role){
   const row=await this.privacy.fresh(session),roles=rolesFor(this.config,row.data);
   if(!roles.length||role&&!roles.includes(role))fail(403,'FORBIDDEN');
@@ -127,6 +128,60 @@ export class AdminService{
     return {...rest,authVersion:r.authVersion+1,updatedAt:this.now()};
    });
    return publicPlayer(p,false);
+  });
+ }
+ async inviteList(session,input){
+  const actor=await this.require(session,'konten');shape(input,['cursor']);
+  if(input.cursor!==undefined&&typeof input.cursor!=='string'||input.cursor&&!objectId(input.cursor))fail(400,'ADMIN_INVALID_CURSOR');
+  const closed=closedBeta(this.config),limits={closed,limit:BETA_MAX_ADDRESSES,registrationPaused:(await adminSettings(this.db)).registrationPaused===true};
+  if(!closed)return {...limits,total:0,rows:[],next:null};
+  return this.audit(actor,'Einladungen eingesehen',null,async()=>{
+   const all=this.invites.list().map(i=>({...i,id:emailId(i.email)})),start=input.cursor?all.findIndex(i=>i.id===input.cursor)+1:0,page=all.slice(start,start+PAGE);
+   const players=await Promise.all(page.map(i=>this.db.read('players',i.id)));
+   const rows=page.map((i,n)=>({...i,protected:this.protected(i),name:players[n]?.data.name||'',state:players[n]?.data.state||(i.fixed?'Zugelassen':i.expiresAt>this.now()?'Eingeladen':'Abgelaufen')}));
+   return {...limits,total:all.length,rows,next:all.length>start+PAGE?page.at(-1).id:null};
+  });
+ }
+ async invite(session,input){
+  const actor=await this.require(session,'konten');shape(input,['email','days','currentPassword']);
+  const email=normalizeEmail(input.email),{days}=input;
+  if(!singleMailbox(email)||!Number.isInteger(days)||days<1||days>BETA_MAX_DAYS||typeof input.currentPassword!=='string')fail(400,'ADMIN_INVALID');
+  if(!closedBeta(this.config))fail(409,'BETA_OPEN');
+  await this.privacy.fresh(session,input.currentPassword);
+  await this.require(session,'konten');
+  const id=emailId(email);
+  return this.audit(actor,'Einladung erstellt',id,async()=>{
+   const player=(await this.db.read('players',id))?.data;
+   if(player?.state==='LöschungBeantragt')fail(409,'BETA_ACCOUNT_DELETING');
+   const now=this.now(),expiresAt=Math.floor((now+days*86400000)/1000)*1000;
+   await this.invites.grant(email,now,expiresAt);
+   // An existing account needs no code: it can sign in again as soon as it is admitted.
+   if(player)return {email,account:player.state,mailed:false};
+   const code=issueBetaInvite(this.config,email,days,now),{link,text}=invitation({origin:this.config.origin,to:email,code,expiresAt});
+   let mailed=true;
+   try{await this.mailer.send({to:email,kind:'invite',token:code,expiresAt});}
+   catch{mailed=false;console.error('Cube Academy: Mailversand nicht erfolgreich (invite).');}
+   return {email,account:null,mailed,link,text,expiresAt};
+  });
+ }
+ async revokeInvite(session,input){
+  const actor=await this.require(session,'konten');shape(input,['email','currentPassword']);
+  const email=normalizeEmail(input.email);
+  if(!singleMailbox(email)||typeof input.currentPassword!=='string')fail(400,'ADMIN_INVALID');
+  await this.privacy.fresh(session,input.currentPassword);
+  await this.require(session,'konten');
+  const id=emailId(email);
+  if(this.protected({email})||id===actor._id)fail(403,'FORBIDDEN');
+  return this.audit(actor,'Einladung zurückgezogen',id,async()=>{
+   await this.invites.revoke(email);
+   // Access is already closed. Old sessions and reset links must not revive after a new invitation.
+   if(await this.db.read('players',id))await mutate(this.db,'players',id,r=>{
+    if(r.email!==email)fail(403,'FORBIDDEN');
+    if(r.state==='LöschungBeantragt')return null;
+    const {resetHash,resetExpiresAt,resetSentAt,...rest}=r;
+    return {...rest,authVersion:r.authVersion+1,updatedAt:this.now()};
+   });
+   return {email,revoked:true};
   });
  }
  async events(session,input){

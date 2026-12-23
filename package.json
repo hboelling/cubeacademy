@@ -1,6 +1,6 @@
 {
   "name": "cube-academy-node",
-  "version": "44.0.0",
+  "version": "44.1.0",
   "description": "Eigenständig hostbarer Cube Academy 3×3-Würfeltrainer",
   "scripts": {
     "start": "node server.mjs",

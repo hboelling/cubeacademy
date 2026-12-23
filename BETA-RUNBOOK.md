@@ -29,15 +29,21 @@ npm run smoke -- https://IHRE-BETA-DOMAIN --require-beta
 ```
 Bei systemd-Installation aus V42 im geschützten lokalen Service-Override die bestehenden ExecStartPre- und ExecStart-Befehle um `--require-beta` ergänzen (vorhandene Befehle gemäß systemd-Override-Regeln zuerst leeren). Der Modus `open` bleibt für Entwicklung und spätere freigegebene öffentliche Registrierung möglich; **ohne expliziten geschlossenen Modus ist es keine geschlossene Beta**. Für strikt nichtöffentliche Bereitstellung zusätzlich die gesamte Staging-Domain inklusive Assets auf VPN/Reverse-Proxy-Zugriff beschränken; die ausgelieferten Browser-Assets sind andernfalls öffentlich abrufbar, die UI-Sperre ist keine Schutzgrenze für JavaScript-Code. Alle kontobezogenen APIs bleiben serverseitig getrennt geschützt. Zieldomain nicht öffentlich bewerben; im Closed-Modus signalisiert der Node-Server zusätzlich `X-Robots-Tag: noindex, nofollow` (keine Zugriffssperre).
 
-## Persönliche Einladungen ausstellen 
-1. Freigegebene normalisierte E-Mail-Adresse zur geschützten Allowlist hinzufügen, sofern gewünscht auch zur festen Pilot-Kohorte; Konfiguration prüfen und kontrolliert neu starten.
-2. Mit derselben Konfiguration, demselben DB-Namen und demselben Schlüssel wie der Node-Dienst (vertrauenswürdiger Operator, nicht im Browser) ausführen:
+## Persönliche Einladungen ausstellen (ab V44.1 im Admin-Bereich)
+1. Administration öffnen, freischalten, Menüpunkt **Einladungen** (Rolle Betrieb oder Konten). E-Mail-Adresse und Gültigkeit (1, 7, 14 oder 30 Tage) wählen, mit dem eigenen Passwort bestätigen.
+2. Die App lässt die Adresse sofort zu, ohne Neustart, und verschickt eine E-Mail mit persönlichem Link. Der Link öffnet die Registrierung mit eingetragenem Code. Der Code steht hinter dem `#` und gelangt deshalb nicht in Server- oder Proxy-Protokolle; die E-Mail-Adresse steht nicht im Link. Geht die Mail nicht raus, zeigt die Oberfläche den Text zum Selbstverschicken.
+3. Die Person registriert sich mit genau dieser Adresse, bestätigt den Link in der zweiten E-Mail und meldet sich an. Der Code allein erzeugt keine Sitzung.
+4. **Neu einladen** erstellt einen neuen Link. **Zugang entziehen** meldet die Person sofort ab und macht alte Sitzungen dauerhaft ungültig; Konto und Lernstand bleiben gespeichert. Admin-Konten sind geschützt.
+
+Codes sind signiert und an Adresse und Datenbank gebunden. Sie werden nicht als verbraucht vermerkt: Bis zum Ablauf gelten sie für dieselbe Adresse erneut, die eindeutige Konto-ID verhindert Doppelkonten. Wird jemand nach einem Entzug neu eingeladen, gilt auch ein noch nicht abgelaufener alter Link wieder. Bei Schlüsselkompromittierung `BETA_INVITE_KEY` ersetzen (alle alten Codes ungültig).
+
+Gespeichert werden je Einladung E-Mail-Adresse, Zeitpunkt und Ablauf in `adminSettings/betaInvites` (im verschlüsselten Backup enthalten). Bei der endgültigen Kontolöschung wird die Einladung mit entfernt. Einladungen von Personen, die sich nie registrieren, entfernt der Betreiber über **Zugang entziehen**; die Frist dafür gehört in das Löschkonzept. Höchstens 100 Personen, `BETA_ALLOWED_EMAILS` eingerechnet.
+
+`BETA_ALLOWED_EMAILS` bleibt für die Admin-Konten und als Zugang für die Ersteinrichtung nötig. Diese Adressen sind im Admin-Bereich nicht entfernbar. Nur für sie gilt weiterhin der Befehl auf dem Server:
 ```bash
-npm run beta:invite -- anfanger@example.invalid 7
+npm run beta:invite -- admin@example.invalid 7
 ```
-Der Befehl erzeugt ein signiertes, adress- und DB-gebundenes Token für 1–30 Tage (Standard 7). Nur die Ausgabe privat an genau die vorgesehene Adresse schicken; keine Sammelmails mit Codes, keine Tokens in Links, Supportticket oder Logs. Die Ausgabe ist ein Zugangsschlüssel; lokale Shell-Historie kann die übergebene E-Mail-Adresse enthalten. Keine automatische E-Mail-Einladung im Release. Das Token ist nicht einzeln serverseitig als verbraucht vermerkt: bis Ablauf kann es für dieselbe Adresse erneut verwendet werden, während die eindeutige Konto-ID Doppelkonten verhindert. Eine neue Registrierung muss immer die Mailbestätigung durchlaufen. Der Code allein erzeugt keine Sitzung.
-3. Anwendung öffnen → Einladung einlösen → E-Mail + Code + Name + Passwort → Bestätigungslink per SMTP → Anmeldung. Registrierung ohne oder mit falschem Code schlägt fehl. Für bestätigte Alt-Konten: normal anmelden.
-4. Zugriff entziehen: Adresse aus Allowlist/Cohort entfernen und neu starten. Für dauerhaften Widerruf zusätzlich beim Account-Admin Sitzungen via Kontosperre/Auth-Version entwerten, bevor die Adresse ggf. erneut zugelassen wird. Bei Schlüsselkompromittierung neuen Schlüssel setzen (alle alten Codes ungültig); bereits bestätigte Konten und erlaubte bestehende Sitzungen werden dadurch **nicht** automatisch widerrufen. Support-/Auskunfts-/Löschanfragen auch für ausgesperrte Personen organisatorisch ermöglichen.
+Die Liste liegt im Speicher des Node-Prozesses. Daher bei einer einzelnen Node-Instanz bleiben.
 
 ## Datenauswertung
 - Lernprofil enthält die bestehende freiwillige Pilot-Freigabe, Vor-/Nachtest, Fehlkonzepte, Übungsversuche und tatsächliche gültige Cube-Drehungen. Kein fiktiver Erfolg; externer Hilfseinsatz nicht technisch kontrollierbar.

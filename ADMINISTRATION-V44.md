@@ -1,6 +1,6 @@
 # Cube Academy V44 – Administration Center
 
-Version: 44.0.0 · Stand: 23.12.2026
+Version: 44.1.0 · Stand: 23.12.2026
 
 ## 1. Betreiberfunktionen
 
@@ -9,7 +9,7 @@ Unter /admin (alternativ /admin.html; Link in der Fußzeile) befindet sich die s
 | Rolle (serverseitige Zuordnung) | Rechte |
 |---|---|
 | Betrieb (ADMIN_OPERATOR_EMAILS) | Alle Admin-Funktionen; Systemmonitor, Konten, Lernstatistik, Wettbewerb, Audit und Registrierung |
-| Konten (ACCOUNT_ADMIN_EMAILS) | Exakte Mail-Suche, kontenübergreifende paginierte Liste, Sperre/Freigabe, einzelne Konten vollständig abmelden |
+| Konten (ACCOUNT_ADMIN_EMAILS) | Exakte Mail-Suche, kontenübergreifende paginierte Liste, Sperre/Freigabe, einzelne Konten vollständig abmelden, Testpersonen einladen und Zugang entziehen |
 | Lernen (PILOT_ADMIN_EMAILS) | Gruppierte, freiwillig freigegebene und kleingruppengeschützte Pilot-Lernstatistik |
 | Reguläre Spieler | Keine Admin-API |
 
@@ -94,6 +94,7 @@ Sicherheitsmodell: native Node-Krypto (RFC 6238, HMAC-SHA1 TOTP), aktueller und 
 
 - **Übersicht:** Kontozustände mit begrenzter serverseitiger Zählprobe (20, 20+ bei weiteren Ergebnissen, keine erfundenen globalen Counts). Keine Aussage über aktuell online befindliche Personen. Aktuelle Node-Prozessmetriken und kumulative DB-/SMTP-Ergebnisse seit Prozessstart; nicht als aktive SMTP-/DB-Healthprobe oder historisches Monitoring bezeichnen. Aktive DB-/SMTP-Prüfung gemäß Preflight. Keine öffentliche Metrics-Freigabe.
 - **Spieler:** native Keyset-Pagination à 20, Filter nach state und exakte E-Mail-Suche. Kein dynamischer vom Browser gelieferter objyDB-Query. Konten sperren/freigeben; abmelden aller Sitzungen mittels authVersion. Keine Änderung fremder Passwörter, Rollen oder unbestätigter Konten per UI. Sperre wirkt auf bestehende Login-/API-/SSE-Prüfung. Bei parallelen Operationen ist eine bereits laufende Anfrage möglicherweise noch in Bearbeitung.
+- **Einladungen (ab V44.1):** Testpersonen der geschlossenen Beta per E-Mail einladen, Stand ansehen, Zugang entziehen. Jede Änderung mit Passwortbestätigung und Audit-Eintrag, ohne Neustart. Ablauf und Speicherung siehe BETA-RUNBOOK.md. Rollen werden dadurch nicht vergeben.
 - **Lernanalyse:** freiwillig freigegebene feste Pilot-Kohorte, bestehende Datenschutzschwellen. Keine individuelle Überwachung oder Rohdaten-Exportfunktion. Keine erfundenen Lernnachweise.
 - **Wettbewerbe:** bestehende automatisch erzeugte Tages- und Wochenveranstaltungen per Typ und Cursor anzeigen; Anmeldung neuer Teilnehmer schließen/öffnen, bestehende Teilnehmer und Ergebnisse bleiben unverändert. Keine nachträgliche Manipulation von Ergebnissen, Scramble oder Zeitnahme. Kein Editor für beliebige Turnierformate.
 - **Audit:** pseudonymisierte Admin-Kennung und Zielkennung via unabhängigen HMAC-Key, Aktion, Zeit und state. Keine E-Mail, IP, Passwort, Tokens oder freier Text in den Audit-Einträgen. Beginnen-Eintrag **vor** einer Änderung; CAS-geschützte Erfolgsmeldung erst danach. Bei DB-/Netzfehlern kann der Datensatz Begonnen/Prüfen bleiben. Es gibt keine atomare Transaktion über Audit und Fachobjekt, darum den tatsächlichen Fachzustand überprüfen und nicht blind wiederholen. Audit ist persistent, aber nicht kryptografisch manipulationssicher gegenüber einem kompromittierten Runtime-/DB-Betreiber. Native geschützte Sicherung und betriebliches Retentionskonzept notwendig.
@@ -104,7 +105,7 @@ Sicherheitsmodell: native Node-Krypto (RFC 6238, HMAC-SHA1 TOTP), aktueller und 
 
 Neue Collections (Root _id/name, Properties camelCase, Zustands-Property state):
 - adminSecurity: player-Referenz, letzter verbrauchter TOTP-Step, Secret-Hash, HMAC-Sitzungsbindung, Ablauf.
-- adminSettings: Singleton runtime mit registrationPaused und revision.
+- adminSettings: Singleton runtime mit registrationPaused und revision. Ab V44.1 zusätzlich betaInvites mit der Liste der Einladungen; das Template wird von npm run db:init additiv von 1.0 auf 1.1 umgestellt. Collections und Rechte des Dienstkontos bleiben gleich.
 - adminAudit: eigenständige Ereignisobjekte nach Zeit/UUID, action, actorKey, targetKey, state, createdAt, finishedAt.
 
 Native Berechtigungsliste steigt von 8 Lese-/7 Schreib-Collections auf 11/10. academyConfig bleibt lesbar, users / _global nicht im Runtime-Grant. Die bekannte competitionEvents-Template-Version 1.0 wird additiv auf 1.1 mit registrationClosed umgestellt. Alte Event-Objekte ohne Feld gelten als offen. Bestehende playerProgress-Daten werden nicht migriert oder neu berechnet.

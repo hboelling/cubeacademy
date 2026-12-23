@@ -2,6 +2,7 @@
  * Do not run while any application writer or replica can reintroduce data.
  * Repeated runs are safe. Accounts are deleted last, after a verification sweep. */
 import {ObjyError} from './objy.mjs';
+import {hasInvite,removeInvite} from './beta-invites.mjs';
 import {duelSequence} from '../src/duel-rules.js';
 import {stateFromMoves} from '../src/cube-rules.js';
 const PAGE=20,MAX_PAGES=10000;
@@ -48,7 +49,8 @@ async function scrubShared(db,collection,id,fn){
  }
  return count;
 }
-async function verifyNoReferences(db,id){
+async function verifyNoReferences(db,id,email){
+ if(await hasInvite(db,email))throw new ObjyError(503,'PRIVACY_REFERENCE_REMAINING');
  for(const c of ['playerProgress','competitionRecords','physicalSessions','adminSecurity'])if(await db.read(c,id))throw new ObjyError(503,'PRIVACY_REFERENCE_REMAINING');
  // Verify all direct and shared associations during the maintenance window.
  for await(const s of scan(db,'sessions'))if(s.player===id)throw new ObjyError(503,'PRIVACY_REFERENCE_REMAINING');
@@ -64,7 +66,8 @@ export async function purgeAccount(db,id,now=Date.now()){
  for(const c of ['playerProgress','competitionRecords','physicalSessions','adminSecurity'])if(await removeOwned(db,c,id,id))counts.privateRecords++;
  counts.duels=await scrubShared(db,'duels',id,(d,key)=>removeDuelMember(d,key,now));
  counts.competitionEvents=await scrubShared(db,'competitionEvents',id,removeCompetitionMember);
- await verifyNoReferences(db,id);
+ await removeInvite(db,player.data.email);
+ await verifyNoReferences(db,id,player.data.email);
  // Re-read and compare the original version before removing identity.
  const current=await db.read('players',id);
  if(!current||current.version!==player.version||current.data.state!=='LöschungBeantragt')throw new ObjyError(409,'PRIVACY_ACCOUNT_CHANGED');
