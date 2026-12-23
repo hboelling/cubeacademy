@@ -1,0 +1,126 @@
+import {journeyQuestions,diagnosticSummary} from '../src/journey.js';
+import {goalPrefix} from '../src/strategy.js';
+import {solveBeginner} from '../src/beginner-solver.js';
+import {labTask} from '../src/lab.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {randomUUID} from 'node:crypto';
+import {makeMockObjy} from './mock-objy.js';
+import {ObjyClient} from '../backend/objy.mjs';
+import {createServer} from '../server.mjs';
+import {taskById,predictionAnswer} from '../src/intuition.js';
+import {createExercise,required} from '../src/course.js';
+import {questionFor} from '../src/quiz.js';
+import {stateFromMoves,SOLVED,inverseSeq} from '../src/cube-rules.js';
+const emailA='academy-a@example.invalid',emailB='academy-b@example.invalid',password='Academy-Testpasswort-123',password2='Academy-Neues-Testpasswort-456';
+const origin='http://127.0.0.1:3000';
+const dbName='cubeacademy';
+function runBootstrap(mock){
+ return new Promise((ok,fail)=>{
+  const p=spawn(process.execPath,['scripts/init-db.mjs'],{env:{...process.env,OBJYDB_URL:mock.url,OBJYDB_DATABASE:dbName,OBJYDB_SERVICE_USER:'service',OBJYDB_SERVICE_PASSWORD:'service-test',OBJYDB_BOOTSTRAP_USER:'admin',OBJYDB_BOOTSTRAP_PASSWORD:'admin-test',APP_PUBLIC_URL:origin}});
+  let log='';p.stdout.on('data',d=>log+=d);p.stderr.on('data',d=>log+=d);p.on('exit',code=>code===0?ok(log):fail(Error(log)));
+ });
+}
+async function start(db,mailer){const config={enabled:true,origin,secure:false,sessionDays:7,db:dbName};const server=await createServer({config,db,mailer});server.listen(0,'127.0.0.1');await once(server,'listening');return {url:'http://127.0.0.1:'+server.address().port,close:()=>new Promise(ok=>{server.close(ok);server.closeAllConnections?.();})};}
+const req=async(url,path,{data,cookie,originHeader=origin}={})=>{
+ const r=await fetch(url+'/api/v1/'+path,{method:data===undefined?'GET':'POST',headers:{...(cookie?{Cookie:cookie}:{}),...(data===undefined?{}:{'Content-Type':'application/json',Origin:originHeader})},body:data===undefined?undefined:JSON.stringify(data)});
+ return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0],fullCookie:r.headers.get('set-cookie')};
+};
+function expect(r,code){assert.equal(r.status,code,JSON.stringify(r.data));return r;}
+test('V9 coach evidence comes from validated actions, survives application restart and is private per account',async t=>{
+ const mock=await makeMockObjy();t.after(()=>mock.close());await runBootstrap(mock);
+ const db=new ObjyClient({url:mock.url,db:dbName,username:'service',password:'test'}),mail=[];const mailer={async send(p){mail.push(p)}};
+ let app=await start(db,mailer);t.after(()=>app.close());
+ const post=(path,data,cookie)=>req(app.url,path,{data,cookie});
+ expect(await post('auth/register',{email:'coach-v9-a@example.invalid',displayName:'Coach Test',password}),202);expect(await post('auth/confirm',{token:mail[0].token}),200);
+ const login=expect(await post('auth/login',{email:'coach-v9-a@example.invalid',password}),200),cookie=login.cookie;
+ let g=login.data;const begin=async()=>{g=expect(await post('game/start',{mode:'basics',practice:false,understanding:true,revision:g.revision,actionId:randomUUID()},cookie),200).data;};
+ const action=async(kind,rest={})=>{g=expect(await post('game/action',{kind,...rest,runId:g.run.id,revision:g.revision,actionId:randomUUID()},cookie),200).data;};
+ await begin();let q=questionFor('basics',g.run.variant,0);const firstVariant=g.run.variant;
+ await action('quizAnswer',{index:0,choice:q.options.find(o=>o.id!==q.answer).id,correct:true,key:'basics:target'});
+ assert.equal(g.profile.coach.concepts['basics:position'].wrong,1);assert.equal(g.profile.coach.concepts['basics:target'],undefined);
+ await app.close();app=await start(db,mailer);g=expect(await req(app.url,'account',{cookie}),200).data;assert.equal(g.profile.coach.concepts['basics:position'].open,true);
+ await begin();assert.notEqual(g.run.variant,firstVariant);q=questionFor('basics',g.run.variant,0);await action('quizAnswer',{index:0,choice:q.answer});assert.equal(g.profile.coach.concepts['basics:position'].recovered,true);assert.equal(g.profile.coach.concepts['basics:position'].open,false);await action('quizNext',{index:0});
+ for(let i=1;i<3;i++){q=questionFor('basics',g.run.variant,i);await action('quizAnswer',{index:i,choice:q.answer});await action('quizNext',{index:i});}
+ for(const move of createExercise('basics',g.run.variant).moves)await action('turn',{move});await action('complete');assert.equal(g.profile.coach.goalDays,1);assert.equal(g.xp,60);
+ assert.equal(g.profile.longTerm.items['basics:position'].reviews,1);
+ assert.equal(g.profile.longTerm.items['basics:practice'].assisted,1);
+ const startExam=async trial=>{g=expect(await post('game/start',{mode:'exam',practice:true,examTrial:trial,revision:g.revision,actionId:randomUUID()},cookie),200).data;};
+ const denied=async(kind,rest={},code=403)=>expect(await post('game/action',{kind,...rest,runId:g.run.id,revision:g.revision,actionId:randomUUID()},cookie),code);
+ expect(await post('game/start',{mode:'exam',practice:true,revision:g.revision,actionId:randomUUID()},cookie),403);
+ const before=g.xp;await startExam(true);assert.equal(g.run.strictExam,true);assert.equal(g.run.guided,false);
+ await denied('complete',{},400);await denied('hint',{enabled:true});await denied('demo');await denied('undo');
+ for(const move of inverseSeq(g.run.base))await action('turn',{move});await action('complete');
+ assert.equal(g.profile.longTerm.exam.trialPassed,1);assert.equal(g.profile.examPassed,false);assert.equal(g.xp,before);await denied('complete',{},409);
+ // Seed the eight completed/mastered techniques as an explicit test fixture; the exam itself is played through the real HTTP API.
+ const row=[...mock.databases.get(dbName).get('playerProgress').items.values()][0];
+ row.data.profile.completed=required.map(l=>l.id);row.data.profile.mastered=required.map(l=>l.id);
+ g=expect(await req(app.url,'account',{cookie}),200).data;const officialXP=g.xp;
+ await startExam(false);const previous=g.run.base;await startExam(false);assert.notDeepEqual(g.run.base,previous);assert.equal(g.profile.longTerm.exam.abandoned,1);
+ await denied('hint',{enabled:true});await denied('undo');await denied('demo');
+ for(const move of inverseSeq(g.run.base))await action('turn',{move});await action('complete');
+ assert.equal(g.profile.longTerm.exam.passed,1);assert.equal(g.profile.examPassed,true);assert.equal(g.xp,officialXP+200);
+ await app.close();app=await start(db,mailer);g=expect(await req(app.url,'account',{cookie}),200).data;assert.equal(g.profile.longTerm.exam.passed,1);
+ // V15 separate training state uses the same server revision and CAS row.
+ const initialRun=JSON.stringify(g.run),initialXP=g.xp;
+ const intuitive=async(data,code=200)=>{const r=expect(await post('game/intuition',{...data,revision:g.revision,actionId:randomUUID()},cookie),code);if(code===200)g=r.data;return r;};
+ await intuitive({kind:'start',type:'predict',level:0});
+ let a=g.profile.intuition.active,it=taskById(a.taskId);await intuitive({kind:'answer',runId:randomUUID(),choice:predictionAnswer(it)},400);
+ await intuitive({kind:'answer',runId:a.runId,choice:predictionAnswer(it),xp:9999,correct:false});assert.equal(g.xp,initialXP+5);
+ await intuitive({kind:'answer',runId:a.runId,choice:predictionAnswer(it)},400);
+ await intuitive({kind:'start',type:'plan',level:2});a=g.profile.intuition.active;it=taskById(a.taskId);
+ await intuitive({kind:'plan',runId:a.runId,sequence:['INVALID'],success:true},400);
+ await intuitive({kind:'plan',runId:a.runId,sequence:it.example,success:false});assert.equal(g.xp,initialXP+20);
+ assert.equal(JSON.stringify(g.run),initialRun);
+ await app.close();app=await start(db,mailer);g=expect(await req(app.url,'account',{cookie}),200).data;assert.equal(g.xp,initialXP+20);assert.deepEqual(g.profile.intuition.active.sequence,it.example);
+ const speedBaseXP=g.xp;
+ const speed=async(data,code=200)=>{const r=expect(await post('game/speed',{...data,revision:g.revision,actionId:randomUUID()},cookie),code);if(code===200)g=r.data;return r;};
+ await speed({kind:'start',caseId:'cf0',guided:false});
+ let runId=g.profile.speed.active.runId;
+ await speed({kind:'turn',runId,move:'X'},400);await speed({kind:'turn',runId:randomUUID(),move:'R2'},400);
+ await speed({kind:'turn',runId,move:'R2',xp:9999});assert.equal(g.xp,speedBaseXP+20);assert.equal(g.profile.speed.active.state,'Bestanden');
+ await speed({kind:'turn',runId,move:'R2'},400);
+ await speed({kind:'start',caseId:'cf0',guided:false});runId=g.profile.speed.active.runId;
+ await speed({kind:'hint',runId});await speed({kind:'turn',runId,move:'R2'});assert.equal(g.xp,speedBaseXP+20);assert.equal(g.profile.speed.items.cf0.guided,1);
+ assert.equal(JSON.stringify(g.run),initialRun);
+ await app.close();app=await start(db,mailer);g=expect(await req(app.url,'account',{cookie}),200).data;assert.equal(g.xp,speedBaseXP+20);assert.equal(g.profile.speed.items.cf0.independent,1);
+ const labBaseXP=g.xp;
+ const lab=async(data,code=200)=>{const r=expect(await post('game/lab',{...data,revision:g.revision,actionId:randomUUID()},cookie),code);if(code===200)g=r.data;return r;};
+ await lab({kind:'start',taskId:'p0'});let labRun=g.profile.lab.active.runId;
+ await lab({kind:'submit',runId:randomUUID(),choice:labTask('p0').answer},400);
+ await lab({kind:'submit',runId:labRun,choice:labTask('p0').answer,xp:9999,correct:false});assert.equal(g.xp,labBaseXP+10);
+ await lab({kind:'submit',runId:labRun,choice:labTask('p0').answer},400);
+ await lab({kind:'start',taskId:'b0'});labRun=g.profile.lab.active.runId;
+ await lab({kind:'submit',runId:labRun,sequence:['X']},400);
+ await lab({kind:'submit',runId:labRun,sequence:labTask('b0').seq});assert.equal(g.xp,labBaseXP+30);
+ await lab({kind:'save',name:'Testalgorithmus',sequence:labTask('b0').seq});
+ assert.equal(g.profile.lab.library.length,1);assert.equal(JSON.stringify(g.run),initialRun);
+ await app.close();app=await start(db,mailer);g=expect(await req(app.url,'account',{cookie}),200).data;assert.equal(g.xp,labBaseXP+30);assert.equal(g.profile.lab.library[0].name,'Testalgorithmus');
+ const strategyBaseXP=g.xp;
+ const strategy=async(data,code=200)=>{const r=expect(await post('game/strategy',{...data,revision:g.revision,actionId:randomUUID()},cookie),code);if(code===200)g=r.data;return r;};
+ await strategy({kind:'start',source:'import',goal:'cross',initial:SOLVED},400);
+ await strategy({kind:'start',source:'import',goal:'cross',initial:stateFromMoves(['R2']),ranked:true});let stRun=g.profile.strategy.active.runId;
+ await strategy({kind:'turn',runId:stRun,move:'R2',xp:9999});assert.equal(g.xp,strategyBaseXP);assert.equal(g.profile.strategy.active.ranked,false);
+ await strategy({kind:'start',source:'random',difficulty:6,goal:'cross'});stRun=g.profile.strategy.active.runId;
+ await strategy({kind:'turn',runId:randomUUID(),move:'R2'},400);await strategy({kind:'turn',runId:stRun,move:'X'},400);
+ const initial=g.profile.strategy.active.initial,stSeq=goalPrefix(initial,solveBeginner(initial).flatMap(x=>x.moves),'cross');
+ for(const move of stSeq)await strategy({kind:'turn',runId:stRun,move,xp:9999});
+ assert.equal(g.profile.strategy.active.state,'Bestanden');assert.equal(g.xp,strategyBaseXP+30);
+ await strategy({kind:'turn',runId:stRun,move:'R2'},400);
+ assert.equal(JSON.stringify(g.run),initialRun);
+ await app.close();app=await start(db,mailer);g=expect(await req(app.url,'account',{cookie}),200).data;assert.equal(g.xp,strategyBaseXP+30);assert.equal(g.profile.strategy.items.cross.independent,1);
+ const journeyXP=g.xp;
+ const journey=async(data,code=200)=>{const r=expect(await post('game/journey',{...data,revision:g.revision,actionId:randomUUID()},cookie),code);if(code===200)g=r.data;return r;};
+ await journey({kind:'target',target:3});await journey({kind:'start'});const journeyRun=g.profile.journey.active.id;
+ await journey({kind:'next',runId:journeyRun,index:0},400);
+ await journey({kind:'answer',runId:journeyRun,index:0,answer:'forged'},400);
+ await journey({kind:'answer',runId:journeyRun,index:0,answer:'centers',xp:99999});
+ await app.close();app=await start(db,mailer);g=expect(await req(app.url,'account',{cookie}),200).data;assert.equal(g.profile.journey.active.answers[0],'centers');
+ await journey({kind:'next',runId:journeyRun,index:0});
+ for(let i=1;i<journeyQuestions.length;i++){const q=journeyQuestions[i];await journey({kind:'answer',runId:journeyRun,index:i,answer:q.choices?q.correct:i===2?"R'":'F2',score:99});await journey({kind:'next',runId:journeyRun,index:i});}
+ assert.equal(diagnosticSummary(g.profile.journey).correct,6);assert.equal(g.xp,journeyXP);assert.equal(g.profile.journey.dailyTarget,3);assert.equal(JSON.stringify(g.run),initialRun);
+  expect(await post('auth/register',{email:'coach-v9-b@example.invalid',displayName:'Coach B',password}),202);expect(await post('auth/confirm',{token:mail.at(-1).token}),200);
+ const b=expect(await post('auth/login',{email:'coach-v9-b@example.invalid',password}),200);assert.deepEqual(b.data.profile.coach.concepts,{});assert.equal(b.data.profile.coach.goalDays,0);assert.equal(b.data.profile.longTerm.exam.passed,0);assert.deepEqual(b.data.profile.longTerm.items,{});assert.deepEqual(b.data.profile.intuition.items,{});assert.deepEqual(b.data.profile.speed.items,{});assert.deepEqual(b.data.profile.lab.library,[]);assert.deepEqual(b.data.profile.lab.items,{});assert.deepEqual(b.data.profile.strategy.items,{});assert.equal(b.data.profile.journey.latest,null);assert.equal(b.data.profile.journey.dailyTarget,2);
+});

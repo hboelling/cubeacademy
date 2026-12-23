@@ -1,0 +1,40 @@
+[Unit]
+Description=Cube Academy
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=cubeacademy
+Group=cubeacademy
+WorkingDirectory=/opt/cube-academy/current
+EnvironmentFile=/etc/cube-academy/app.env
+Environment=APP_MODE=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+ExecStartPre=/usr/bin/node scripts/preflight.mjs --build-only --require-production
+ExecStart=/usr/bin/node server.mjs --require-production
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+UMask=0077
+LimitNOFILE=8192
+TimeoutStopSec=130
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

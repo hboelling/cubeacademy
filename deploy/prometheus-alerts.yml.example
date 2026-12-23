@@ -1,0 +1,31 @@
+groups:
+  - name: cube-academy
+    rules:
+      - alert: CubeAcademyScrapeUnavailable
+        expr: up{job="cube-academy"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cube Academy metrics unavailable"
+      - alert: CubeAcademyServerErrors
+        expr: sum(rate(cube_http_requests_total{class="5xx",group!~"ops|probes"}[5m])) / clamp_min(sum(rate(cube_http_requests_total{group!~"ops|probes"}[5m])), 0.01) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cube Academy error ratio above 5%"
+      - alert: CubeAcademyOverload
+        expr: increase(cube_overload_rejected_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cube Academy active work budget exceeded"
+      - alert: CubeAcademyDependencyErrors
+        expr: sum by (dependency) (increase(cube_dependency_calls_total{outcome="error"}[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cube Academy dependency errors increased"
