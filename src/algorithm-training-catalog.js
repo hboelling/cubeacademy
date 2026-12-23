@@ -67,9 +67,9 @@ export function groupEffect(initial,moves){
 }
 const groupName={four:'Öffnen – bewegen – zurück',frame:'Öffnen – bewegen – schließen',half:'Halbdrehungen',single:'Einzelne Drehung',chunk:'Kurze Bewegungsgruppe'};
 const structures={
- four:'Die ersten beiden Drehungen werden in derselben Reihenfolge umgekehrt. Ob eine Veränderung übrig bleibt, hängt davon ab, wie die Ebenen einander beeinflussen.',
- frame:'Die erste Ebene wird geöffnet, eine andere bewegt und die erste Drehung zurückgenommen. Das hebt die mittlere Bewegung nicht auf.',
- half:'Jede dieser halben Drehungen ist ihre eigene Umkehrung. Beobachte, welche Steine am Ende zu ihrem Ziel gelangen.',
+ four:'Zwei Drehungen hin, dieselben zwei zurück. Würden die Ebenen nichts miteinander zu tun haben, wäre alles wie vorher. Sie teilen sich aber Steine: Was die erste Drehung wegnimmt, verpasst die zweite. Genau dieser kleine Rest bleibt übrig.',
+ frame:'Die erste Drehung bringt Steine in Reichweite, die mittlere verschiebt sie, die letzte räumt wieder auf. Ohne das Öffnen hätte die mittlere Drehung andere Steine getroffen.',
+ half:'Eine halbe Drehung bringt einen Stein direkt auf die gegenüberliegende Seite der Ebene. So kommt eine Kante in einem Zug von unten nach oben, ohne zu kippen.',
  single:'Eine einzige Ebene bewegt sich. Die sechs Mittelsteine bleiben relativ zueinander fest.',
  chunk:'Diese Gruppe ist ein kurzer zusammenhängender Abschnitt der ursprünglichen Folge. Die Zielwirkung ergibt sich aus der Reihenfolge, nicht aus dem Namen.'
 };

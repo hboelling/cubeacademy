@@ -1,4 +1,13 @@
 import {applyMove,grid,names,colorNames,normal} from './cube-rules.js';
+const layer={U:'weiße',R:'rote',F:'grüne',D:'gelbe',L:'orange',B:'blaue'},opposite={U:'D',D:'U',R:'L',L:'R',F:'B',B:'F'};
+const quarter=m=>m.endsWith('2')?2:m.endsWith("'")?3:1;
+// A turn is "borrowed" when the next turn of the same layer cancels it and something else happened in between.
+export function borrowedUntil(plan){
+ const j=plan.findIndex((m,i)=>i>0&&m[0]===plan[0][0]);
+ if(j<2||(quarter(plan[0])+quarter(plan[j]))%4)return 0;
+ return plan.slice(1,j).some(m=>m[0]!==opposite[plan[0][0]])?j:0;
+}
+const soon=n=>n===1?'Mit dem nächsten Zug':n===2?'Im übernächsten Zug':'In '+n+' Zügen';
 const groups=[...new Set(grid.map(g=>g.pos.join()))].map(key=>{
  const indices=grid.flatMap((g,i)=>g.pos.join()===key?[i]:[]);
  return {position:grid[indices[0]].pos,indices,faces:indices.map(i=>grid[i].face)};
@@ -55,11 +64,14 @@ export function explainMove(state,plan,mode='free'){
  if(!selected){
   // Track a stone actually moved now, until the route first reaches its lesson criterion.
   let pending=relevant.filter(p=>correct(lookup.get(p.key),mode)===false);if(pending.some(p=>focusPiece(p,mode)))pending=pending.filter(p=>focusPiece(p,mode));
-  let s=afterState;
-  for(let i=1;i<plan.length&&i<=80&&!selected;i++){
-   s=applyMove(s,plan[i]);const future=pieces(s);
-   const p=pending.find(p=>correct(future.find(q=>q.key===p.key),mode)===true);
-   if(p){selected=p;later=i;kind='setup';}
+  // Prefer the stone this sequence is really about over one that was already right and merely travels along.
+  for(const pool of [pending.filter(p=>correct(p,mode)===false),pending]){
+   let s=afterState;
+   for(let i=1;pool.length&&i<plan.length&&i<=80&&!selected;i++){
+    s=applyMove(s,plan[i]);const future=pieces(s);
+    const p=pool.find(p=>correct(future.find(q=>q.key===p.key),mode)===true);
+    if(p){selected=p;later=i;kind='setup';}
+   }
   }
  }
  if(!selected&&gained.length){selected=relevant.find(p=>gained.includes(p.key));kind='direct';}
@@ -68,16 +80,22 @@ export function explainMove(state,plan,mode='free'){
  const dest=lookup.get(selected.key),name=pieceName(selected);
  // The earliest later move affecting the same physical stone is determined by geometry.
  const nextTouch=plan.slice(1).findIndex(m=>dest.position.reduce((sum,v,i)=>sum+v*normal[m[0]][i],0)===1);
- const nextTouchText=nextTouch===0?' Jetzt liegt sie in der '+colorNames[plan[1][0]]+'-Ebene, die du als Nächstes drehst.':nextTouch>0?' Der '+(nextTouch+2)+'. Zug der Folge bewegt sie weiter.':'';
+ const nextTouchText=nextTouch===0?' Sie liegt jetzt in der Ebene, die du als Nächstes drehst ('+colorNames[plan[1][0]]+').':'';
 
  const beforeCount=before.filter(p=>correct(p,mode)===true).length,afterCount=after.filter(p=>correct(p,mode)===true).length,max=before.filter(p=>correct(p,mode)!==null).length;
+ const back=borrowedUntil(plan);
+ // The open stone this whole sequence is about, even if the current turn does not touch it.
+ const ending=pieces(plan.slice(1).reduce(applyMove,afterState));
+ const aim=before.find(p=>focusPiece(p,mode)&&correct(p,mode)===false&&correct(ending.find(q=>q.key===p.key),mode)===true);
  let reason;
- if(kind==='direct')reason='Mit diesem Zug bringst du die '+name+' an ihr Teilziel: '+resultText(dest,mode)+'.';
- else if(kind==='setup')reason='Die '+name+' wird umpositioniert. Sie erreicht ihr Teilziel erst nach '+(later===1?'einem weiteren Zug':later+' weiteren Zügen')+' dieser Folge. Diese Drehung bereitet das vor.'+nextTouchText;
- else reason='Die '+name+' wechselt ihren Platz. Dieser Zug ist Teil der berechneten Folge; er löst für sich noch keinen weiteren Zielstein. Beobachte, wie die Ebene die Steine mitnimmt.';
+ if(kind==='direct')reason='Mit diesem Zug bringst du die '+name+' an ihr Teilziel: '+resultText(dest,mode)+'.'+(gained.length>1?' Gleichzeitig '+(gained.length===2?'erreicht ein weiterer Stein sein':'erreichen '+(gained.length-1)+' weitere Steine ihr')+' Teilziel.':'');
+ else if(kind==='setup')reason=(correct(selected,mode)?'Die '+name+' saß schon richtig und wird nur kurz mitgenommen.'+(back?'':' '+soon(later)+' ist sie zurück.')+(aim?' Eigentlich geht es um die '+pieceName(aim)+'.':''):'Diese Drehung bereitet die '+name+' vor.'+nextTouchText+' '+soon(later)+' erreicht sie ihr Teilziel.');
+ else reason=beforeCount===max&&afterCount===max?'Dein Teilziel stimmt schon. Dieser Zug führt die Folge nur noch vollständig zu Ende.':'Die '+name+' wechselt ihren Platz. Für sich allein löst dieser Zug noch keinen Zielstein.'+(mode==='free'?' Der Solver sucht einen kurzen Weg und löst nicht Ebene für Ebene. Deshalb ist der Sinn oft erst einige Züge später zu sehen.':' Er gehört zu einer Folge, die erst als Ganzes wirkt.');
+ if(back)reason+=' '+soon(back)+' drehst du die '+layer[plan[0][0]]+' Ebene wieder zurück. Sie macht nur kurz Platz, damit '+(back===2?'der Zug dazwischen andere Steine erreicht.':'die Züge dazwischen andere Steine erreichen.');
+ else if(plan[0][0]==='D'&&!lost.length&&beforeCount&&afterCount<max&&['cross','first','middle'].includes(mode))reason+=' Die gelbe Ebene ist dein Arbeitsbereich: Kein bereits richtiger Zielstein verrutscht dabei.';
  const finalPieces=lost.length?pieces(plan.slice(1).reduce(applyMove,afterState)):[];
  const restores=lost.every(k=>correct(finalPieces.find(q=>q.key===k),mode)===true);
- const caution=lost.length?'Dabei '+(lost.length===1?'verlässt ein bereits richtiger Zielstein vorübergehend sein Teilziel':'verlassen '+lost.length+' bereits richtige Zielsteine vorübergehend ihre Teilziele')+'. '+(restores?'Am Ende dieser Zugfolge sind sie wieder richtig.':'Behalte diese Steine bei den nächsten Zügen im Blick.'):null;
+ const caution=lost.length?'Dabei '+(lost.length===1?'verlässt ein bereits richtiger Zielstein vorübergehend sein Teilziel':'verlassen '+lost.length+' bereits richtige Zielsteine vorübergehend ihre Teilziele')+'. '+(restores?(lost.length===1?'Am Ende dieser Zugfolge ist er wieder richtig.':'Am Ende dieser Zugfolge sind sie wieder richtig.'):(lost.length===1?'Behalte ihn bei den nächsten Zügen im Blick.':'Behalte diese Steine bei den nächsten Zügen im Blick.')):null;
  return {kind,reason,caution,name,from:positionText(selected),to:positionText(dest),fromIndices:selected.indices,toIndices:dest.indices,position:selected.position,toPosition:dest.position,beforeState:state,afterState,stickerDetail:stickerDetail(dest),beforeCount,afterCount,max,gained:gained.length,lost:lost.length,later,pieceKey:selected.key};
 }
 

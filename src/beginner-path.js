@@ -2,6 +2,7 @@
  * UI guidance never supplies completion, cube state, points, or a scramble. */
 import {SOLVED,applyMove,validMove,validMoves,stateFromMoves,scramble,grid,faces,inverse,colorNames,names} from './cube-rules.js';
 import {goals} from './course.js';
+import {whyShort,whySign} from './why.js';
 
 export const INTRO_LIMIT=32;
 export const FIRST_CUBE_LIMIT=480;
@@ -16,13 +17,13 @@ export const INTRO_TASKS=Object.freeze([
  {id:ids[4],title:'Eine halbe Drehung',kind:'turn',initial:stateFromMoves(['F2']),move:'F2',prompt:'Die grüne Ebene ist um eine halbe Runde verdreht. Löse den Würfel.',explain:'Eine halbe Drehung (180°) ist ihre eigene Umkehrung. Zwei Vierteldrehungen derselben Ebene ergeben ebenfalls eine halbe Drehung.',help:'Schau auf die grüne Mitte und drehe die ganze Ebene um 180°.'}
 ].map(Object.freeze));
 export const BEGINNER_PHASES=Object.freeze([
- {id:'cross',title:'Weißes Kreuz',goal:'Vier weiße Kanten verbinden. Jede zweite Farbe muss zu ihrer Seitenmitte passen.',why:'Ein weißes Kreuz allein reicht nicht. Erst die passenden Seitenfarben zeigen, dass die Kanten am richtigen Platz sind.'},
- {id:'first',title:'Weiße Ecken',goal:'Die vier Ecken mit Weiß an ihre passenden Plätze bringen.',why:'Die drei Farben einer Ecke verraten ihren Zielplatz. Danach stimmt die ganze erste Ebene, nicht nur die weiße Fläche.'},
- {id:'middle',title:'Mittlere Ebene',goal:'Die vier Kanten ohne Weiß und Gelb einsetzen.',why:'Ein Stein kann kurz aus einem gelösten Bereich herauswandern. Entscheidend ist, dass die erste Ebene am Ende der Folge wieder stimmt.'},
- {id:'yellowCross',title:'Gelbes Kreuz',goal:'Vier gelbe Kanten zur gelben Mitte ausrichten.',why:'Die gelbe Fläche unten bekommt zunächst ein Kreuz. Die Seitenfarben dieser Kanten müssen noch nicht passen.'},
- {id:'yellowEdges',title:'Gelbe Kanten platzieren',goal:'Das gelbe Kreuz mit den Seitenmitten in Übereinstimmung bringen.',why:'Jetzt zählt nicht nur die gelbe Ausrichtung, sondern auch, wo die Kanten sitzen.'},
- {id:'yellowCorners',title:'Gelbe Ecken platzieren',goal:'Jede gelbe Ecke an den Platz ihrer drei Farben bringen.',why:'Der richtige Platz ist etwas anderes als die richtige Drehung. Die gelben Ecken dürfen jetzt noch verdreht sein.'},
- {id:'solved',title:'Letzte Ecken drehen',goal:'Alle sechs Seiten vollständig lösen.',why:'Die letzten Ecken werden ausgerichtet. Andere Steine können während einer Zugfolge vorübergehend verschoben sein.'}
+ {id:'cross',title:'Weißes Kreuz',goal:'Vier weiße Kanten verbinden. Jede zweite Farbe muss zu ihrer Seitenmitte passen.',why:whyShort.cross,sign:whySign.cross},
+ {id:'first',title:'Weiße Ecken',goal:'Die vier Ecken mit Weiß an ihre passenden Plätze bringen.',why:whyShort.first,sign:whySign.first},
+ {id:'middle',title:'Mittlere Ebene',goal:'Die vier Kanten ohne Weiß und Gelb einsetzen.',why:whyShort.middle,sign:whySign.middle},
+ {id:'yellowCross',title:'Gelbes Kreuz',goal:'Vier gelbe Kanten zur gelben Mitte ausrichten.',why:whyShort.yellowCross,sign:whySign.yellowCross},
+ {id:'yellowEdges',title:'Gelbe Kanten platzieren',goal:'Das gelbe Kreuz mit den Seitenmitten in Übereinstimmung bringen.',why:whyShort.yellowEdges,sign:whySign.yellowEdges},
+ {id:'yellowCorners',title:'Gelbe Ecken platzieren',goal:'Jede gelbe Ecke an den Platz ihrer drei Farben bringen.',why:whyShort.yellowCorners,sign:whySign.yellowCorners},
+ {id:'solved',title:'Letzte Ecken drehen',goal:'Alle sechs Seiten vollständig lösen.',why:whyShort.solved,sign:whySign.solved}
 ].map(Object.freeze));
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const time=n=>Number.isSafeInteger(n)&&n>=0&&n<8640000000000000?n:0;

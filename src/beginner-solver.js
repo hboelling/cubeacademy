@@ -1,15 +1,16 @@
 import {applyMove,faces,SOLVED,inverseSeq,movesOf} from './cube-rules.js';
 import {goals,rotateMove} from './course.js';
 import {inspectCube,edges,corners,validatePlan} from './physical-rules.js';
+import {whyShort} from './why.js';
 export const stages=[['cross',goals.cross],['first',goals.first],['middle',goals.middle],['yellowCross',goals.yellowCross],['yellowEdges',goals.yellowEdges],['yellowCorners',goals.yellowCorners],['solved',goals.solved]];
 export const phaseInfo=[
- {title:'Weißes Kreuz',why:'Die vier weißen Kanten gehören zur weißen Mitte. Ihre zweite Farbe muss zu der jeweiligen Seitenmitte passen.'},
- {title:'Weiße Ecken',why:'Setze die vier Ecken mit Weiß an ihre Plätze. Damit stimmt die gesamte erste Ebene.'},
- {title:'Mittlere Ebene',why:'Setze die vier Kanten ohne Weiß und Gelb ein. Die erste Ebene wird am Ende jeder Teilfolge wiederhergestellt.'},
- {title:'Gelbes Kreuz',why:'Richte die gelben Kanten zur gelben Mitte aus. Ihre Seitenfarben müssen noch nicht übereinstimmen.'},
- {title:'Gelbe Kanten',why:'Platziere die gelben Kanten zwischen ihren passenden Mittelfarben. Die ersten zwei Ebenen bleiben erhalten.'},
- {title:'Gelbe Ecken positionieren',why:'Bringe jede gelbe Ecke zwischen ihre drei Mittelfarben. Ihre Drehung ist noch nicht wichtig.'},
- {title:'Gelbe Ecken ausrichten',why:'Drehe die letzten Ecken in die richtige Orientierung. Schließe jede Teilfolge ab, auch wenn zwischendurch Steine verschoben werden.'}
+ {id:'cross',title:'Weißes Kreuz',why:whyShort.cross},
+ {id:'first',title:'Weiße Ecken',why:whyShort.first},
+ {id:'middle',title:'Mittlere Ebene',why:whyShort.middle},
+ {id:'yellowCross',title:'Gelbes Kreuz',why:whyShort.yellowCross},
+ {id:'yellowEdges',title:'Gelbe Kanten',why:whyShort.yellowEdges},
+ {id:'yellowCorners',title:'Gelbe Ecken positionieren',why:whyShort.yellowCorners},
+ {id:'solved',title:'Gelbe Ecken ausrichten',why:whyShort.solved}
 ];
 const allMoves=faces.flatMap(f=>['',"'",'2'].map(s=>[f+s]));
 const macros=(...ss)=>{const out=new Map();for(const s of ss){const m=movesOf(s);for(let v=0;v<4;v++){const seq=m.map(m=>rotateMove(m,v));for(const q of [seq,inverseSeq(seq)])out.set(q.join(' '),q);}}return [...out.values()];};

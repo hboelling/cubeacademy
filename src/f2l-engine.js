@@ -86,14 +86,14 @@ function candidate(s,pair,protectedIds){
  if(!pairSolved(state,pair))return null;
  const completed=solvedPairs(state),status=pairStatus(s).find(p=>p.id===pair.id);
  return {id:pair.id,title:pair.title,moves,groups,completed,protected:protectedIds,
-  reason:status.relation+'. Die Folge erreicht den gemeinsamen Zielschlitz und stellt Kreuz sowie alle bereits eingesetzten Paare nach jedem Teilblock wieder her.'};
+  reason:status.relation+'. Darum werden beide erst passend zueinander gebracht und dann gemeinsam eingesetzt. Kreuz und fertige Paare öffnen sich dabei nur kurz und stimmen nach jedem Teilblock wieder.'};
 }
 export function analyzeF2L(s){
  if(!inspectCube(s).ok)throw Error('Ungültiger Würfelzustand.');
  const pairs=pairStatus(s);
  if(!goals.cross(s)){
   const cross=solveCross(s);
-  return {stage:'cross',pairs,protected:[],candidates:[{id:'cross',title:'Weißes Kreuz',moves:cross.moves,groups:cross.groups,completed:solvedPairs(cross.state),protected:[],reason:'Zuerst die vier weißen Kanten mit den passenden Seitenmitten verbinden. Das ist die Voraussetzung für den Paarweg.'}],recommended:'cross'};
+  return {stage:'cross',pairs,protected:[],candidates:[{id:'cross',title:'Weißes Kreuz',moves:cross.moves,groups:cross.groups,completed:solvedPairs(cross.state),protected:[],reason:'Erst das fertige Kreuz zeigt, zwischen welche Seiten jedes Paar gehört. Ohne Kreuz gäbe es keinen festen Zielschlitz.'}],recommended:'cross'};
  }
  const protectedIds=solvedPairs(s);
  if(protectedIds.length===4)return {stage:'done',pairs,protected:protectedIds,candidates:[],recommended:null};

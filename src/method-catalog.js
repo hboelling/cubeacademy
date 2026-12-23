@@ -10,26 +10,26 @@ export const methodStages=[
 ];
 export const yellowOriented=state=>goals.middle(state)&&state.slice(27,36)==='D'.repeat(9);
 const definitions=[
- {id:'cross',stage:'beginner',title:'Weißes Kreuz',course:'cross',goal:'cross',why:'Die zweite Farbe jeder weißen Kante bestimmt ihren Platz. Erst wenn die vier Seitenfarben passen, ist das Kreuz korrekt.'},
- {id:'corners',stage:'beginner',title:'Ecke einzeln einsetzen',course:'first',goal:'first',why:'Positioniere eine weiße Ecke zwischen ihren drei Mittelfarben. Stelle das Kreuz am Ende der Folge wieder her.'},
- {id:'edges',stage:'beginner',title:'Mittlere Kante einsetzen',course:'middle',goal:'middle',why:'Die mittlere Kante hat weder Weiß noch Gelb. Die erste Ebene bleibt am Ende der Zugfolge erhalten.'},
+ {id:'cross',stage:'beginner',title:'Weißes Kreuz',course:'cross',goal:'cross',why:'Die zweite Farbe jeder weißen Kante bestimmt ihren Platz. Stimmt sie nicht, sitzen später auch Ecken und mittlere Kanten falsch.'},
+ {id:'corners',stage:'beginner',title:'Ecke einzeln einsetzen',course:'first',goal:'first',why:'Die Ecke lässt sich nur einsetzen, wenn du dafür kurz eine Seite öffnest. Dabei wandert auch eine Kreuzkante mit. Beim Schließen kommt sie zurück.'},
+ {id:'edges',stage:'beginner',title:'Mittlere Kante einsetzen',course:'middle',goal:'middle',why:'Die Kante kommt nicht allein an ihren Platz, ohne die weiße Ebene zu stören. Darum holt die erste Hälfte die weiße Ecke daneben heraus, und die zweite setzt beide gemeinsam ein.'},
  {id:'pairAligned',stage:'f2l',title:'Ein angeordnetes Paar einsetzen',goal:'middle',pair:['FLU','FL'],sequence:"F' D F",
   beginner:["D L D L'","L D' L' D' F' D F"],
-  why:'Ecke und Kante liegen benachbart in der Arbeitsebene. Die kurze Folge bewegt beide in denselben freien Schlitz. Vergleiche mit dem separaten Einsetzen.'},
+  why:'Ecke und Kante passen hier schon zusammen. Deshalb reichen drei Züge: Schlitz öffnen, Paar darunterschieben, schließen. Vergleiche, wie viele Züge du beim einzelnen Einsetzen brauchst.'},
  {id:'pairSeparated',stage:'f2l',title:'Getrennte Steine zusammenführen',goal:'middle',pair:['BRU','BR'],sequence:"R D2 R' D' B' D B",
   beginner:["R D' R'","R D' R' D' B' D B"],
-  why:'Ecke und Kante liegen an unterschiedlichen Arbeitsplätzen. Die erste Teilfolge richtet sie für die gemeinsame Einsetzung aus, danach verschließt die zweite den Schlitz.'},
+  why:'Ecke und Kante liegen an unterschiedlichen Arbeitsplätzen. Solange sie nicht zueinander passen, würde jedes Einsetzen einen der beiden falsch platzieren. Darum bringt die erste Teilfolge sie zusammen, und erst die zweite setzt sie ein.'},
  {id:'pairCornerHome',stage:'f2l',title:'Ecke sitzt, Kante fehlt',goal:'middle',pair:['BRU','BR'],sequence:"R D R' D' B' D' B",
   beginner:["","R D' R' D' B' D B"],
-  why:'Eine schon eingesetzte Ecke darf kurz aus ihrem Platz weichen. Beobachte, wie die Kante und Ecke nach der vollständigen Folge gemeinsam korrekt sitzen.'},
+  why:'Die Ecke versperrt der Kante den Weg. Deshalb muss sie noch einmal heraus, obwohl sie schon richtig sitzt. Danach gehen beide gemeinsam hinein.'},
  {id:'ollEdges',stage:'oll',title:'Gelbes Kreuz orientieren',goal:'yellowCross',sequence:"B R D R' D' B'",
-  why:'Richte zuerst die gelben Kanten aus. Die ersten beiden Ebenen müssen am Ende unverändert gelöst bleiben.'},
+  why:'Kanten zuerst, weil sich die Ecken danach drehen lassen, ohne das Kreuz zu zerstören. Eine Seite wird geöffnet, die Kanten kippen paarweise, dann schließt du die Seite. Die ersten beiden Ebenen sind danach wieder gelöst.'},
  {id:'ollCorners',stage:'oll',title:'Gelbe Ecken orientieren (Sune)',goal:'oll',sequence:"R D R' D R D2 R'",
-  why:'Das gelbe Kreuz ist schon orientiert. Die Folge richtet in diesem Beispiel die übrigen gelben Sticker aus, unabhängig davon, ob die Seitenfarben schon passen.'},
+  why:'Ein fertiges Paar fährt einmal unter der gelben Ebene durch und kommt zurück. Dabei drehen sich drei gelbe Ecken, die vierte bleibt ausgerichtet. Ob die Seitenfarben passen, ist noch egal.'},
  {id:'pllEdges',stage:'pll',title:'Gelbe Kanten umplatzieren (U-Perm)',goal:'solved',sequence:"R D' R D R D R D' R' D' R2",
-  why:'Alle gelben Sticker zeigen bereits zur gelben Mitte. Drei Kanten werden zyklisch verschoben; die Ecken und die Orientierung bleiben korrekt.'},
+  why:'Die Ecken stimmen schon, nur Kanten sind vertauscht. Zwei allein zu tauschen ist am Würfel unmöglich. Deshalb wandern drei Kanten im Kreis, und alles andere bleibt stehen.'},
  {id:'pllSwap',stage:'pll',title:'Ecken und Kanten tauschen (T-Perm)',goal:'solved',sequence:"R D R' D' R' B R2 D' R' D' R D R' B'",
-  why:'Zwei Ecken und zwei Kanten tauschen ihre Plätze. Die gelbe Fläche bleibt nach der gesamten Folge orientiert.'}
+  why:'Ein einzelner Tausch ist am Würfel nicht möglich, zwei gleichzeitig schon. Darum tauscht diese Folge immer zwei Ecken und zwei Kanten zusammen. Gelb zeigt danach weiterhin richtig.'}
 ];
 export const methodLessons=Object.freeze(definitions.map(({sequence,beginner,course,pair,...item})=>Object.freeze(item)));
 export const methodLesson=id=>methodLessons.find(item=>item.id===id);

@@ -72,7 +72,7 @@ export const IndependenceView={
  },
  template:`
  <main class="method-page self-page" id="independence-content">
- <header class="method-header"><div><div class="eyebrow">SELBSTSTÄNDIG LÖSEN</div><h1>Du entscheidest den nächsten Zug.</h1><p>Trainiere mit immer weniger Hilfe. Löse den ganzen Würfel oder festige ein Teilziel, das dir noch schwerfällt.</p></div><div class="method-buttons"><button class="btn outline" :disabled="locked" @click="$emit('back')">Zur Lernreise</button></div></header>
+ <header class="method-header"><div><div class="eyebrow">SELBSTSTÄNDIG LÖSEN</div><h1>Du entscheidest den nächsten Zug.</h1><p>Trainiere mit immer weniger Hilfe. Löse den ganzen Würfel oder festige ein Teilziel, das dir noch schwerfällt.</p></div><div class="method-buttons"><button class="btn outline" :disabled="locked" @click="$emit('back')">Zur Lernreise</button></div></header><WhyMode mode="independence"/>
  <section class="panel method-overview self-overview"><div><span class="eyebrow">SELBSTSTÄNDIGE KOMPLETTLÖSUNGEN</span><strong>{{stats.proofs}} / 2</strong></div><div><span class="eyebrow">KOMPETENZ-XP</span><strong>{{stats.xp}} / 200 XP</strong></div><div><span class="eyebrow">BESTER UNABHÄNGIGER NACHWEIS</span><strong>{{stats.bestMoves===null?'–':stats.bestMoves+' Züge'}}</strong></div><div><span class="eyebrow">SPEICHERUNG</span><strong>{{account?'objyDB':'Gastmodus'}}</strong></div></section>
  <p v-if="offline||error||storageError&&!account" class="sync-banner warning" role="alert">{{error|| (offline?'Online-Verbindung unterbrochen. Versuche werden nicht lokal überschrieben.':'Lokale Speicherung momentan nicht verfügbar.')}}</p>
  <section v-if="!practicing" class="panel self-start">

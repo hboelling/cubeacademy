@@ -31,7 +31,7 @@ export const PilotView={
  },
  template:`
  <main class="journey-page pilot-page">
-  <div class="journey-head"><div><div class="eyebrow">{{betaClosed?'CLOSED BETA · PRAXISTEST':account?'BETA · PRAXISTEST':'BETA-VORSCHAU · PRAXISTEST'}}</div><h1>Vom Anfänger zum Würfel-Löser.</h1><p>Miss deinen Fortschritt vor und nach dem Lernen. Finde heraus, warum du Fehler machst.</p></div><button class="btn outline" @click="$emit('back')">Zur Lernreise</button></div>
+  <div class="journey-head"><div><div class="eyebrow">{{betaClosed?'CLOSED BETA · PRAXISTEST':account?'BETA · PRAXISTEST':'BETA-VORSCHAU · PRAXISTEST'}}</div><h1>Vom Anfänger zum Würfel-Löser.</h1><p>Miss deinen Fortschritt vor und nach dem Lernen. Finde heraus, warum du Fehler machst.</p></div><button class="btn outline" @click="$emit('back')">Zur Lernreise</button></div><WhyMode mode="pilot"/>
   <div v-if="storageError&&!account" class="sync-banner warning" role="alert">Lokale Speicherung ist nicht verfügbar. Dein Versuch kann verloren gehen.</div>
   <div v-if="offline" class="sync-banner warning">Online-Verbindung unterbrochen. Bitte zur Lernreise zurückkehren und neu verbinden.</div>
   <div v-if="error" class="journey-error" role="alert">{{error}}</div>

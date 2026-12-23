@@ -37,10 +37,10 @@ export function pllPattern(s){
   alignedSides:strips.filter(s=>s.aligned).length,corners:exactCount(s,corners.slice(4,8)),edges:exactCount(s,edges.slice(4,8)),middle:goals.middle(s),oriented:ollGoal(s),complete:pllGoal(s)};
 }
 const specs=[
- {id:'turn',title:'Gelbe Ebene ausrichten',sequence:'D',reason:'Drehe nur die gelbe Ebene, damit gleichfarbige Reihen zu ihren Seitenmitten passen.'},
- {id:'half',title:'Gelbe Ebene ausrichten',sequence:'D2',reason:'Drehe die gelbe Ebene um eine halbe Runde; die ersten zwei Ebenen bleiben unverändert.'},
- {id:'edge',title:'Drei Kanten umplatzieren (U-Perm)',sequence:"R D' R D R D R D' R' D' R2",reason:'Diese Folge verschiebt drei gelbe Kanten zyklisch und lässt die vier Ecken am Blockende unverändert.'},
- {id:'swap',title:'Ecken und Kanten tauschen (T-Perm)',sequence:"R D R' D' R' B R2 D' R' D' R D R' B'",reason:'Diese Folge tauscht zwei Ecken und zwei Kanten zugleich. Die Orientierung und die ersten zwei Ebenen werden am Blockende wiederhergestellt.'}
+ {id:'turn',title:'Gelbe Ebene ausrichten',sequence:'D',reason:'Die Steine können zueinander schon passen und trotzdem vor der falschen Seite stehen. Eine Drehung der gelben Ebene richtet sie aus, ohne etwas zu vertauschen.'},
+ {id:'half',title:'Gelbe Ebene ausrichten',sequence:'D2',reason:'Die gelben Steine stehen genau gegenüber von ihrem Platz. Eine halbe Drehung genügt. Die ersten zwei Ebenen sind davon nicht betroffen.'},
+ {id:'edge',title:'Drei Kanten umplatzieren (U-Perm)',sequence:"R D' R D R D R D' R' D' R2",reason:'Nur zwei Kanten zu tauschen ist am Würfel nicht möglich. Deshalb wandern hier drei Kanten im Kreis. Die vierte Kante und alle Ecken bleiben, wo sie sind.'},
+ {id:'swap',title:'Ecken und Kanten tauschen (T-Perm)',sequence:"R D R' D' R' B R2 D' R' D' R D R' B'",reason:'Ein einzelner Tausch ist nicht möglich, zwei gleichzeitig schon. Darum wechseln zwei Ecken und zwei Kanten zusammen ihren Platz. Gelb zeigt danach weiter richtig, und die ersten zwei Ebenen stimmen wieder.'}
 ];
 const macros=(()=>{
  const unique=new Map();

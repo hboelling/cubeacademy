@@ -21,10 +21,10 @@ export function ollPattern(s){
  return {id:ollCaseId(s),edgeCount,cornerCount,faceCount:1+edgeCount+cornerCount,shape:edgeCount===4?'Kreuz':edgeCount===2?(line?'Linie':'Winkel'):edgeCount===0?'Punkt':'Zwischenzustand',yellow:yellow(s),middle:goals.middle(s),complete:ollGoal(s)};
 }
 const specs=[
- {id:'turn',title:'Arbeitsebene ausrichten',sequence:'D',reason:'Drehe nur die gelbe Ebene, damit das Muster zur nächsten Folge passt.'},
- {id:'half',title:'Arbeitsebene ausrichten',sequence:'D2',reason:'Drehe nur die gelbe Ebene um eine halbe Runde.'},
- {id:'edge',title:'Kanten orientieren',sequence:"B R D R' D' B'",reason:'Die sechs Züge verändern die Ausrichtung gelber Kanten und stellen die ersten zwei Ebenen am Ende wieder her.'},
- {id:'corner',title:'Ecken orientieren (Sune)',sequence:"R D R' D R D2 R'",reason:'Die sieben Züge drehen gelbe Ecken um, während das gelbe Kreuz am Blockende erhalten bleibt.'}
+ {id:'turn',title:'Arbeitsebene ausrichten',sequence:'D',reason:'Die nächste Folge wirkt nur aus einer bestimmten Haltung. Statt den ganzen Würfel umzugreifen, drehst du nur die gelbe Ebene. An der Ausrichtung ändert das nichts.'},
+ {id:'half',title:'Arbeitsebene ausrichten',sequence:'D2',reason:'Das Muster liegt genau verkehrt herum für die nächste Folge. Eine halbe Drehung der gelben Ebene bringt es in die passende Lage.'},
+ {id:'edge',title:'Kanten orientieren',sequence:"B R D R' D' B'",reason:'Kanten kommen vor den Ecken, weil die Eckenfolge das Kreuz nicht mehr zerstört. Die sechs Züge öffnen eine Seite, kippen zwei gelbe Kanten und schließen die Seite wieder. Danach stimmen die ersten zwei Ebenen.'},
+ {id:'corner',title:'Ecken orientieren (Sune)',sequence:"R D R' D R D2 R'",reason:'Die sieben Züge holen ein fertiges Paar heraus und setzen es wieder ein. Unterwegs drehen sich drei gelbe Ecken, die vierte bleibt ausgerichtet. Darum wählst du vorher aus, welche Ecke stehen bleiben soll.'}
 ];
 // Fixed orientation white U / yellow D. Every macro is generated from verified
 // geometry; both directions and four side rotations are included.

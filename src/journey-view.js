@@ -36,7 +36,7 @@ export const JourneyView={
  },
  template:`
  <main class="journey-page">
-  <div class="journey-head"><div><div class="eyebrow">DEINE PERSÖNLICHE LERNREISE</div><h1>Was lernst du heute?</h1><p>Verstehen, ausprobieren, selbst lösen – mit deinem persönlichen Tagesplan.</p></div><div class="journey-account"><span class="eyebrow">DEIN FORTSCHRITT</span><strong>{{plan.learned}} von 8 Techniken gelernt</strong><div class="journey-meter"><i :style="{width:plan.learned/8*100+'%'}"></i></div><small>{{account?'Online-Profil · '+account.displayName:'Gastmodus · auf diesem Gerät gespeichert'}}</small></div></div>
+  <div class="journey-head"><div><div class="eyebrow">DEINE PERSÖNLICHE LERNREISE</div><h1>Was lernst du heute?</h1><p>Verstehen, ausprobieren, selbst lösen – mit deinem persönlichen Tagesplan.</p></div><div class="journey-account"><span class="eyebrow">DEIN FORTSCHRITT</span><strong>{{plan.learned}} von 8 Techniken gelernt</strong><div class="journey-meter"><i :style="{width:plan.learned/8*100+'%'}"></i></div><small>{{account?'Online-Profil · '+account.displayName:'Gastmodus · auf diesem Gerät gespeichert'}}</small></div></div><WhyMode mode="journey"/>
   <div v-if="storageError&&!account" class="sync-banner warning" role="alert">Lokale Speicherung ist nicht verfügbar. Dein Fortschritt kann nach dem Schließen des Browsers verloren gehen.</div>
   <div v-if="offline" class="sync-banner warning"><span>{{syncMessage||'Online-Verbindung unterbrochen.'}}</span><button class="btn outline" @click="$emit('reconnect')">Neu verbinden</button></div>
   <p v-if="error" class="journey-error" role="alert">{{error}}</p>
