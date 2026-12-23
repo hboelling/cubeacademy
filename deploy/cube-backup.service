@@ -1,0 +1,12 @@
+[Unit]
+Description=Cube Academy - verschluesselte Sicherung und faellige Loeschungen
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cube-backup --mit-loeschungen
+TimeoutStartSec=600
+UMask=0077
+PrivateTmp=true
+ProtectHome=true

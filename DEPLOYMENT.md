@@ -13,6 +13,12 @@ Der Server holt neue Versionen selbst aus dem Git-Branch `main`. Dateien nicht v
 
 Einmalig einrichten: `/usr/local/sbin/cube-update` mit dem Inhalt `#!/bin/sh` und `exec bash /opt/cube-academy/current/deploy/update-from-git.sh "$@"`. Vorausgesetzt werden git, corepack, python3 und `/usr/local/sbin/cube-backup`.
 
+## Nachtlauf: Sicherung und Löschungen
+
+`cube-backup.timer` startet täglich um 3:15 Uhr (Europe/Berlin) `deploy/backup.sh --mit-loeschungen`. Die App steht dabei einige Sekunden. Erst wenn die Sicherung erstellt und geprüft ist, werden endgültig gelöscht: Konten mit Löschantrag samt Einladung (bis zu 20 je Nacht), Sitzungen 7 Tage nach Ablauf und Registrierungen, die 7 Tage lang nicht bestätigt wurden. Schlägt eine Löschung fehl, laufen die übrigen weiter, die App startet trotzdem, und der Dienst meldet einen Fehler (`systemctl status cube-backup`, `journalctl -u cube-backup`). `cube-backup` ohne Zusatz sichert nur; so ruft es auch `cube-update` auf.
+
+Einmalig einrichten: `/usr/local/sbin/cube-backup` mit dem Inhalt `#!/bin/sh` und `exec bash /opt/cube-academy/current/deploy/backup.sh "$@"`, `deploy/cube-backup.service` und `deploy/cube-backup.timer` nach `/etc/systemd/system` kopieren, `BACKUP_KEY` nur in `/etc/cube-academy/backup.env` (0600). Die Fristen lassen sich mit `PRIVACY_UNCONFIRMED_DAYS` und `PRIVACY_EXPIRED_SESSION_DAYS` ändern; dann auch datenschutz.html anpassen.
+
 Ändert eine Version die Datenbank-Templates, zusätzlich `scripts/init-db.mjs` mit temporären Bootstrap-Zugangsdaten ausführen (ADMINISTRATION-V44.md). Das macht `cube-update` absichtlich nicht.
 
 ## Upgrade von V42 (Closed Beta)
