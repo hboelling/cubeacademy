@@ -13,6 +13,8 @@ export async function smoke(base,{requireAccount=false,requireBeta=false,transpo
  if(!assets.some(a=>a.endsWith('.js'))||!assets.some(a=>a.endsWith('.css')))throw Error('ASSETS_MISSING');
  for(const asset of assets){const response=await get(asset);if(!response.ok||!(await response.arrayBuffer()).byteLength)throw Error('ASSET_FAILED');}
  for(const path of ['/impressum.html','/datenschutz.html']){const r=await get(path);if(!r.ok||!r.headers.get('content-type')?.includes('text/html'))throw Error('LEGAL_PAGE_FAILED');await r.body?.cancel();}
+ const adminPage=await get('/admin');if(!adminPage.ok||!adminPage.headers.get('content-type')?.includes('text/html'))throw Error('ADMIN_PAGE_FAILED');await adminPage.body?.cancel();
+ const adminApi=await get('/api/v1/admin/status');if(![401,503].includes(adminApi.status))throw Error('ADMIN_API_EXPOSED');await adminApi.body?.cancel();
  const ops=await get('/metrics');if(ops.status!==404)throw Error('METRICS_EXPOSED');await ops.body?.cancel();
  if(!account.ok)throw Error('ACCOUNT_ENDPOINT_FAILED');const profile=await account.json();
  if(profile.account!==null||profile.enabled!==(state.mode==='account'))throw Error('ACCOUNT_MODE_MISMATCH');

@@ -1,3 +1,4 @@
+import {validateAdminSchema} from '../backend/admin.mjs';
 import {readFile} from 'node:fs/promises';
 import {collectBuildFiles} from './build-manifest.mjs';
 import {resolve,dirname} from 'node:path';
@@ -30,6 +31,7 @@ export async function preflight({config,db,mailer,buildDirectory=resolve(dirname
  if(!config.enabled){if(config.production)throw Error('PRODUCTION_DATABASE_REQUIRED');return result;}
  db??=new ObjyClient(config);
  const probe=await db.read('academyConfig','academy-v1');if(!probe||probe.data.schemaVersion!==1)throw Error('DATABASE_NOT_INITIALIZED');
+ if(config.adminCenter?.enabled)await validateAdminSchema(db);
  result.database='ok';mailer??=await createMailer(config);
  try{if(await mailer.verify()===false)throw Error('SMTP_VERIFY_FAILED');result.smtp='ok';}finally{mailer.close?.();}
  return result;

@@ -28,6 +28,7 @@ export function beginRound(event,identity,round,now){
  requireRule(Number.isInteger(round)&&round>=0&&round<event.rounds.length,'COMPETITION_INVALID_ROUND',400);
  let p=event.players.find(p=>p.player===identity._id);
  if(!p){
+  requireRule(event.registrationClosed!==true,'COMPETITION_REGISTRATION_CLOSED');
   requireRule(round===0,'COMPETITION_INVALID_ROUND',400);
   requireRule(event.players.length<MAX_PLAYERS,'COMPETITION_FULL');
   p={player:identity._id,name:identity.name,state:'Bereit',round:0,rounds:[],facelets:null,moves:0,startsAt:null,roundExpiresAt:null,finishedAt:null,lastActionId:null};event.players.push(p);
@@ -84,7 +85,7 @@ export function publicRows(rows,identity,limit=50){
 export function publicSeason(events,identity){const rows=rankSeason(events);return {...publicRows(rows,identity),leagues:Object.fromEntries(leagueLevels.map(l=>[l.name,publicRows(rows.filter(r=>r.league===l.name),identity)]))};}
 export function publicEvent(event,identity,now){
  const p=event.players.find(p=>p.player===identity._id),state=effectiveState(event,p,now);
- return {id:event._id,kind:event.kind,name:event.name,state:now>=event.endsAt?'Beendet':'Offen',startsAt:event.startsAt,endsAt:event.endsAt,roundCount:event.rounds.length,participants:event.players.length,revision:event.revision,serverNow:now,
+ return {id:event._id,kind:event.kind,name:event.name,state:now>=event.endsAt?'Beendet':'Offen',registrationClosed:event.registrationClosed===true,startsAt:event.startsAt,endsAt:event.endsAt,roundCount:event.rounds.length,participants:event.players.length,revision:event.revision,serverNow:now,
   standings:publicRows(rankEvent(event),identity),
   run:p?{state,round:p.round,rounds:p.rounds.map(r=>({...r})),facelets:p.facelets,moves:p.moves,startsAt:p.startsAt,roundExpiresAt:p.roundExpiresAt,finishedAt:p.finishedAt,correct:p.facelets?correctPieces(p.facelets):0,...(state==='Beendet'?{result:resultOf(p)}:{})}:null};
 }

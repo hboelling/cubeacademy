@@ -43,7 +43,7 @@ export async function createServer({ directory = root, config = {enabled:false},
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
     res.setHeader('Content-Security-Policy', HTTP_POLICY);
     res.setHeader('Cross-Origin-Resource-Policy','same-origin');
-    if(config.beta?.mode==='closed')res.setHeader('X-Robots-Tag','noindex, nofollow');
+    if(config.beta?.mode==='closed'||/^\/admin(?:[/.]|$)/.test(rawPath))res.setHeader('X-Robots-Tag','noindex, nofollow');
     if(config.secure)res.setHeader('Strict-Transport-Security','max-age=31536000');
     const reply = (code, msg, type = 'text/plain; charset=utf-8') => {
       res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
@@ -78,7 +78,7 @@ export async function createServer({ directory = root, config = {enabled:false},
         res.setHeader('Allow', 'GET, HEAD');
         return reply(405, 'Method Not Allowed');
       }
-      const relative = path === '/' ? 'index.html' : path === '/impressum' ? 'impressum.html' : path === '/datenschutz' ? 'datenschutz.html' : path.slice(1);
+      const relative = path === '/' ? 'index.html' : ['/admin','/admin/'].includes(path)?'admin.html': path === '/impressum' ? 'impressum.html' : path === '/datenschutz' ? 'datenschutz.html' : path.slice(1);
       const target = resolve(dist, relative);
       if (!target.startsWith(dist + sep)) return reply(403, 'Forbidden');
       if (!Object.hasOwn(mimeTypes, extname(target))) return reply(404, 'Not Found');

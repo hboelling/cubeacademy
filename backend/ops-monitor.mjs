@@ -49,5 +49,5 @@ export function createOpsMonitor({logging=false,logger=console.log,clock=()=>per
   lines.push('# TYPE cube_overload_rejected_total counter',`cube_overload_rejected_total ${rejected}`,'# TYPE cube_active_work gauge',`cube_active_work ${work}`,'# TYPE cube_draining gauge',`cube_draining ${Number(draining)}`,'# TYPE cube_process_rss_bytes gauge',`cube_process_rss_bytes ${process.memoryUsage().rss}`,'# TYPE cube_process_uptime_seconds gauge',`cube_process_uptime_seconds ${Math.floor(process.uptime())}`);
   return lines.join('\n')+'\n';
  }
- return {begin,dependencyResult,render,event,fail(code){event('error',{code:safeCode(code)});},reject(){rejected++;},setDraining(){draining=true;},setWork(n){work=n;}};
+ return {begin,dependencyResult,render,event,snapshot:()=>({dependency:structuredClone(dependency),requests:Object.values(groups).reduce((n,g)=>n+g.count,0),serverErrors:Object.values(groups).reduce((n,g)=>n+g.total[4],0),activeWork:work,rejected,draining,uptimeSeconds:Math.floor(process.uptime()),memoryBytes:process.memoryUsage().rss}),fail(code){event('error',{code:safeCode(code)});},reject(){rejected++;},setDraining(){draining=true;},setWork(n){work=n;}};
 }

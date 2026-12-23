@@ -1,3 +1,4 @@
+import {AdminService,adminSettings,validateAdminSchema} from './admin.mjs';
 import {closedBeta} from './beta-access.mjs';
 import {PrivacyService,isAccountAdmin} from './privacy.mjs';
 import {pilotReport,isPilotAdmin} from './pilot-report.mjs';
@@ -28,6 +29,8 @@ export async function buildApi(config,{db,mailer,monitor,drain}={}){
  const probe=await db.read('academyConfig','academy-v1');
  if(!probe||probe.data.schemaVersion!==1)throw Error('DATABASE_NOT_INITIALIZED: npm run db:init');
  const auth=new AuthService(db,mailer,config),game=new GameService(db),duel=new DuelService(db),competition=new CompetitionService(db),physical=new PhysicalService(db),privacy=new PrivacyService(db,config);
+ const admin=config.adminCenter?.enabled?new AdminService(db,config,monitor):null;
+ if(admin)await validateAdminSchema(db);
  const limit=createRateLimiter();const handler=async(req,res,path)=>{
   if(!path.startsWith(PREFIX))return false;
   const json=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));return true;};
@@ -38,6 +41,7 @@ export async function buildApi(config,{db,mailer,monitor,drain}={}){
    const raw=cookieRaw(req);
    if(req.method==='GET'){
     const session=await auth.session(raw);
+    if(path==='/api/v1/admin/status'){if(!session)fail(401,'LOGIN_REQUIRED');if(!admin)fail(403,'FORBIDDEN');limit('adminStatus:'+session.player._id,60);return json(200,await admin.status(session));}
     if(path==='/api/v1/privacy/settings'){if(!session)fail(401,'LOGIN_REQUIRED');limit('privacyRead:'+session.player._id,30);return json(200,await privacy.settings(session));}
     if(path==='/api/v1/duel/state'||path==='/api/v1/duel/events'){
      if(!session)fail(401,'LOGIN_REQUIRED');
@@ -52,33 +56,44 @@ export async function buildApi(config,{db,mailer,monitor,drain}={}){
      const params=new URL(req.url,'http://local').searchParams;
      return json(200,path.endsWith('/overview')?await competition.overview(session.player,params.get('previous')==='1'):await competition.event(session.player,params.get('kind'),params.get('eventId')));
     }
-    if(path==='/api/v1/pilot/report'){if(!session)fail(401,'LOGIN_REQUIRED');if(!isPilotAdmin(config,session.player))fail(403,'FORBIDDEN');limit('pilotReport:'+session.player._id,4);return json(200,await pilotReport(db,config));}
+    if(path==='/api/v1/pilot/report'){if(admin)fail(403,'ADMIN_MFA_REQUIRED');if(!session)fail(401,'LOGIN_REQUIRED');if(!isPilotAdmin(config,session.player))fail(403,'FORBIDDEN');limit('pilotReport:'+session.player._id,4);return json(200,await pilotReport(db,config));}
     if(path==='/api/v1/physical'){if(!session)fail(401,'LOGIN_REQUIRED');limit('physicalRead:'+session.player._id,120);return json(200,await physical.get(session.player));}
     if(path!=='/api/v1/account')fail(404,'NOT_FOUND');
     if(!session)return json(200,{enabled:true,betaClosed:closedBeta(config),account:null});
-    return json(200,{enabled:true,betaClosed:closedBeta(config),account:{...auth.publicPlayer(session.player),pilotAdmin:isPilotAdmin(config,session.player),accountAdmin:isAccountAdmin(config,session.player)},...await game.get(session.player)});
+    return json(200,{enabled:true,betaClosed:closedBeta(config),account:{...auth.publicPlayer(session.player),pilotAdmin:!admin&&isPilotAdmin(config,session.player),accountAdmin:!admin&&isAccountAdmin(config,session.player)},...await game.get(session.player)});
    }
    if(req.headers.origin!==config.origin)fail(403,'ORIGIN_REJECTED');
    if(path.startsWith('/api/v1/auth/'))limit('ip:'+ip,60);
    const input=await body(req);
    if(path.startsWith('/api/v1/auth/')){
     if(typeof input.email==='string'&&input.email.length<=254)limit('email:'+digest(input.email.trim().toLowerCase()),12);
-    if(path==='/api/v1/auth/register'){limit('reg:'+ip,10);return json(202,await auth.register(input));}
+    if(path==='/api/v1/auth/register'){limit('reg:'+ip,10);if(admin&&(await adminSettings(db)).registrationPaused===true)fail(503,'REGISTRATION_PAUSED');return json(202,await auth.register(input));}
     if(path==='/api/v1/auth/resend')return json(202,await auth.resend(input));
     if(path==='/api/v1/auth/confirm')return json(200,await auth.confirm(input));
     if(path==='/api/v1/auth/request-reset')return json(202,await auth.requestReset(input));
     if(path==='/api/v1/auth/reset')return json(200,await auth.reset(input));
     if(path==='/api/v1/auth/login'){const result=await auth.login(input);const data=await game.get(result.player);if(raw)await auth.logout(raw);
-     res.setHeader('Set-Cookie',sessionCookie(result.raw,config.secure,config.sessionDays*86400));return json(200,{enabled:true,betaClosed:closedBeta(config),account:{...auth.publicPlayer(result.player),pilotAdmin:isPilotAdmin(config,result.player),accountAdmin:isAccountAdmin(config,result.player)},...data});}
+     res.setHeader('Set-Cookie',sessionCookie(result.raw,config.secure,config.sessionDays*86400));return json(200,{enabled:true,betaClosed:closedBeta(config),account:{...auth.publicPlayer(result.player),pilotAdmin:!admin&&isPilotAdmin(config,result.player),accountAdmin:!admin&&isAccountAdmin(config,result.player)},...data});}
     if(path==='/api/v1/auth/logout'){await auth.logout(raw);res.setHeader('Set-Cookie',sessionCookie('',config.secure,0));return json(200,{ok:true});}
     fail(404,'NOT_FOUND');
    }
    const session=await auth.session(raw);if(!session)fail(401,'LOGIN_REQUIRED');
    limit('game:'+session.player._id,600);
+   if(path.startsWith('/api/v1/admin/')){
+    if(!admin)fail(403,'FORBIDDEN');
+    const action=path.slice('/api/v1/admin/'.length);
+    const routes={unlock:'unlock',lock:'lock',dashboard:'dashboard',players:'players','player-state':'playerState','revoke-sessions':'revokeSessions',events:'events','event-state':'eventState',settings:'settings','settings-update':'updateSettings',audit:'auditPage',learning:'learning'};
+    if(!Object.hasOwn(routes,action))fail(404,'NOT_FOUND');
+    limit('admin:'+session.player._id,60);
+    if(['unlock','player-state','revoke-sessions','event-state','settings-update'].includes(action))limit('adminPassword:'+session.player._id,6);
+    if(action==='learning')limit('adminLearning:'+session.player._id,4);
+    return json(200,await admin[routes[action]](session,input));
+   }
    if(path.startsWith('/api/v1/privacy/')){
     const action=path.slice('/api/v1/privacy/'.length);
     const routes={profile:'profile',password:'password',revoke:'revoke','revoke-all':'revokeAll',delete:'requestDeletion',export:'export','admin-lookup':'adminLookup','admin-state':'adminState'};
     if(!Object.hasOwn(routes,action))fail(404,'NOT_FOUND');
+    if(admin&&['admin-lookup','admin-state'].includes(action))fail(403,'ADMIN_MFA_REQUIRED');
     // Password-bearing actions share a single rate bucket across endpoints.
     limit('privacy:'+session.player._id,30);
     if(['password','revoke-all','delete','export','admin-state'].includes(action))limit('privacyPassword:'+session.player._id,6);

@@ -54,7 +54,7 @@ export class PrivacyService{
  async settings(session){
   const row=await this.fresh(session);
   const sessions=await this.sessions(session,row.data);
-  return {account:publicAccount(row.data),sessions:sessions.items,moreSessions:sessions.more,accountAdmin:isAccountAdmin(this.config,row.data)};
+  return {account:publicAccount(row.data),sessions:sessions.items,moreSessions:sessions.more,accountAdmin:!this.config.adminCenter?.enabled&&isAccountAdmin(this.config,row.data)};
  }
  async sessions(session,p){
   // Fetch only active sessions for this account, exact owner and current authVersion.

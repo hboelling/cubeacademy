@@ -4,13 +4,15 @@ import {randomBytes,createCipheriv,createDecipheriv,randomUUID} from 'node:crypt
 import {open,link,unlink} from 'node:fs/promises';
 const MAGIC=Buffer.from('CUBE42BAK1\n'),IV_BYTES=12,TAG_BYTES=16;
 export const MAX_BACKUP_BYTES=64*1024*1024,MAX_BACKUP_ROWS=50000;
-export const BACKUP_COLLECTIONS=Object.freeze(['players','playerProgress','physicalSessions','duels','competitionEvents','competitionRecords']);
+const LEGACY_COLLECTIONS=Object.freeze(['players','playerProgress','physicalSessions','duels','competitionEvents','competitionRecords']);
+export const BACKUP_COLLECTIONS=Object.freeze([...LEGACY_COLLECTIONS,'adminAudit','adminSettings']);
+const snapshotCollections=s=>s?.format==='cube-academy-logical-v1'?LEGACY_COLLECTIONS:s?.format==='cube-academy-logical-v2'?BACKUP_COLLECTIONS:null;
 const validDb=v=>typeof v==='string'&&/^[a-z][a-z0-9_-]{2,39}$/.test(v)&&v!=='_global';
 const keyBytes=key=>{if(typeof key!=='string'||!/^[a-fA-F0-9]{64}$/.test(key))throw Error('INVALID_BACKUP_KEY');return Buffer.from(key,'hex');};
 function validate(snapshot){
- if(!snapshot||snapshot.format!=='cube-academy-logical-v1'||!validDb(snapshot.sourceDatabase)||!Number.isSafeInteger(snapshot.createdAt)||snapshot.createdAt<=0||!snapshot.collections||Object.keys(snapshot.collections).length!==BACKUP_COLLECTIONS.length)throw Error('INVALID_BACKUP_FORMAT');
+ if(!snapshot||!snapshotCollections(snapshot)||!validDb(snapshot.sourceDatabase)||!Number.isSafeInteger(snapshot.createdAt)||snapshot.createdAt<=0||!snapshot.collections||Object.keys(snapshot.collections).length!==snapshotCollections(snapshot).length)throw Error('INVALID_BACKUP_FORMAT');
  let count=0;
- for(const c of BACKUP_COLLECTIONS){
+ for(const c of snapshotCollections(snapshot)){
   const rows=snapshot.collections[c];if(!Array.isArray(rows))throw Error('INVALID_BACKUP_COLLECTION');
   let cursor=null;for(const row of rows){if(!row||Array.isArray(row)||typeof row._id!=='string'||!row._id||row._id.length>256||cursor!==null&&row._id<=cursor)throw Error('INVALID_BACKUP_ROW');cursor=row._id;if(++count>MAX_BACKUP_ROWS)throw Error('BACKUP_ROW_LIMIT');}
  }
@@ -36,7 +38,7 @@ export async function collectBackup(db,sourceDatabase,clock=Date.now){
   }
   collections[c]=rows;
  }
- const snapshot={format:'cube-academy-logical-v1',sourceDatabase,createdAt:clock(),collections};validate(snapshot);return snapshot;
+ const snapshot={format:'cube-academy-logical-v2',sourceDatabase,createdAt:clock(),collections};validate(snapshot);return snapshot;
 }
 export function encryptBackup(snapshot,key){
  validate(snapshot);
@@ -62,16 +64,16 @@ export async function readBackup(path,key){
  const file=await open(path,'r');
  try{const stat=await file.stat();if(!stat.isFile()||stat.size>MAX_BACKUP_BYTES+MAGIC.length+IV_BYTES+TAG_BYTES)throw Error('BACKUP_SIZE_LIMIT');return decryptBackup(await file.readFile(),key);}finally{await file.close();}
 }
-export function backupSummary(snapshot){return {format:snapshot.format,createdAt:snapshot.createdAt,collections:Object.fromEntries(BACKUP_COLLECTIONS.map(c=>[c,snapshot.collections[c].length])),rows:validate(snapshot)};}
+export function backupSummary(snapshot){return {format:snapshot.format,createdAt:snapshot.createdAt,collections:Object.fromEntries(snapshotCollections(snapshot).map(c=>[c,snapshot.collections[c].length])),rows:validate(snapshot)};}
 export async function restoreBackup(db,snapshot,targetDatabase){
  validate(snapshot);
  if(!validDb(targetDatabase)||!/(?:-|_)restore$/.test(targetDatabase)||targetDatabase===snapshot.sourceDatabase)throw Error('RESTORE_REQUIRES_SEPARATE_STAGING_DATABASE');
  if((await db.read('academyConfig','academy-v1'))?.data?.schemaVersion!==1)throw Error('DATABASE_NOT_INITIALIZED');
  // All target collections must be empty before a single write is attempted.
- for(const c of [...BACKUP_COLLECTIONS,'sessions']){const rows=await db.search(c,{$sort:{_id:1},$limit:1});if(!Array.isArray(rows)||rows.length)throw Error('RESTORE_TARGET_NOT_EMPTY');}
- for(const c of BACKUP_COLLECTIONS)for(const row of snapshot.collections[c])await db.create(c,row);
+ for(const c of [...BACKUP_COLLECTIONS,'sessions','adminSecurity']){const rows=await db.search(c,{$sort:{_id:1},$limit:1});if(!Array.isArray(rows)||rows.length)throw Error('RESTORE_TARGET_NOT_EMPTY');}
+ for(const c of snapshotCollections(snapshot))for(const row of snapshot.collections[c])await db.create(c,row);
  // Compare every restored row using native primary reads and reject missing/changed data.
- for(const c of BACKUP_COLLECTIONS)for(const row of snapshot.collections[c]){
+ for(const c of snapshotCollections(snapshot))for(const row of snapshot.collections[c]){
   const stored=(await db.read(c,row._id))?.data;
   if(!stored||!sameObject(stored,row))throw Error('RESTORE_READBACK_MISMATCH');
  }

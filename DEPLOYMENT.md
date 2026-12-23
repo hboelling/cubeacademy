@@ -1,3 +1,5 @@
+> **V44-Upgrade:** Vor einem V43→V44-Upgrade zuerst [ADMINISTRATION-V44.md](ADMINISTRATION-V44.md) beachten. Die neuen Rechte, TOTP-Konfiguration, Backup-v2 und additive Wettbewerb-Migration sind verbindlich.
+
 # Cube Academy V43 – Installation und Betrieb
 
 ## Upgrade von V42 (Closed Beta)

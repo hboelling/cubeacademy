@@ -49,7 +49,7 @@ async function scrubShared(db,collection,id,fn){
  return count;
 }
 async function verifyNoReferences(db,id){
- for(const c of ['playerProgress','competitionRecords','physicalSessions'])if(await db.read(c,id))throw new ObjyError(503,'PRIVACY_REFERENCE_REMAINING');
+ for(const c of ['playerProgress','competitionRecords','physicalSessions','adminSecurity'])if(await db.read(c,id))throw new ObjyError(503,'PRIVACY_REFERENCE_REMAINING');
  // Verify all direct and shared associations during the maintenance window.
  for await(const s of scan(db,'sessions'))if(s.player===id)throw new ObjyError(503,'PRIVACY_REFERENCE_REMAINING');
  for(const c of ['duels','competitionEvents'])for await(const r of scan(db,c))if(matches(r,id))throw new ObjyError(503,'PRIVACY_REFERENCE_REMAINING');
@@ -61,7 +61,7 @@ export async function purgeAccount(db,id,now=Date.now()){
  if(player.data.state!=='LöschungBeantragt'||!Number.isSafeInteger(player.data.deletionRequestedAt)||player.data.deletionRequestedAt<=0)throw new ObjyError(409,'PRIVACY_NOT_REQUESTED');
  const counts={sessions:0,privateRecords:0,duels:0,competitionEvents:0};
  for await(const s of scan(db,'sessions'))if(s.player===id&&await removeOwned(db,'sessions',s._id,id))counts.sessions++;
- for(const c of ['playerProgress','competitionRecords','physicalSessions'])if(await removeOwned(db,c,id,id))counts.privateRecords++;
+ for(const c of ['playerProgress','competitionRecords','physicalSessions','adminSecurity'])if(await removeOwned(db,c,id,id))counts.privateRecords++;
  counts.duels=await scrubShared(db,'duels',id,(d,key)=>removeDuelMember(d,key,now));
  counts.competitionEvents=await scrubShared(db,'competitionEvents',id,removeCompetitionMember);
  await verifyNoReferences(db,id);

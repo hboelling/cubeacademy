@@ -27,8 +27,8 @@ function expect(r,code){assert.equal(r.status,code,JSON.stringify(r.data));retur
 test('Single database bootstrap, native metadata and primary CAS through HTTP',async t=>{
  const mock=await makeMockObjy();t.after(()=>mock.close());
  const log=await runBootstrap(mock);assert.match(log,/Bootstrap abgeschlossen/);assert.deepEqual([...mock.databases.keys()],['_global','cubeacademy']);
- assert.deepEqual([...mock.databases.get(dbName).keys()].sort(),['academyConfig','competitionEvents','competitionRecords','duels','physicalSessions','playerProgress','players','sessions','users']);
- for(const c of ['academyConfig','competitionEvents','competitionRecords','duels','physicalSessions','playerProgress','players','sessions'])assert.equal(mock.databases.get(dbName).get(c).meta.template.version,c==='players'?'1.1':'1.0');
+ assert.deepEqual([...mock.databases.get(dbName).keys()].sort(),['academyConfig','adminAudit','adminSecurity','adminSettings','competitionEvents','competitionRecords','duels','physicalSessions','playerProgress','players','sessions','users']);
+ for(const c of ['academyConfig','adminAudit','adminSecurity','adminSettings','competitionEvents','competitionRecords','duels','physicalSessions','playerProgress','players','sessions'])assert.equal(mock.databases.get(dbName).get(c).meta.template.version,['players','competitionEvents'].includes(c)?'1.1':'1.0');
  await runBootstrap(mock);assert.equal(mock.calls.filter(c=>c.method==='POST'&&c.path==='/api/databases').length,1);
  const db=new ObjyClient({url:mock.url,db:dbName,username:'service',password:'test'}),row=await db.read('academyConfig','academy-v1');
  await db.replace('academyConfig',row.data._id,row.version,row.data);

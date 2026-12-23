@@ -1,3 +1,4 @@
+import {readAdminConfig} from './admin-config.mjs';
 import {readBetaConfig} from './beta-access.mjs';
 import {existsSync} from 'node:fs';
 import {loadEnvFile} from 'node:process';
@@ -35,5 +36,6 @@ export function readConfig(env=process.env){
  const emailList=(value,max)=>{const a=[...new Set((value||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))];if(a.length>max||a.some(e=>e.length>254||!/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(e)))throw Error('INVALID_PILOT_EMAIL_LIST');return a;};
  const accountAdmins=emailList(env.ACCOUNT_ADMIN_EMAILS,10);
  const pilotAdmins=emailList(env.PILOT_ADMIN_EMAILS,10),pilotCohort=emailList(env.PILOT_COHORT_EMAILS,100);
- return {ops,beta,requireLeastPrivilege:production,accountAdmins,pilotAdmins,pilotCohort,enabled:true,production,db,url:env.OBJYDB_URL,username:env.OBJYDB_SERVICE_USER,password:env.OBJYDB_SERVICE_PASSWORD,origin:u.origin,secure:u.protocol==='https:',sessionDays:7,trustLocalProxy:env.TRUST_LOCAL_PROXY==='true'};
+ const adminCenter=readAdminConfig(env,accountAdmins,pilotAdmins,production);
+ return {ops,beta,adminCenter,requireLeastPrivilege:production,accountAdmins,pilotAdmins,pilotCohort,enabled:true,production,db,url:env.OBJYDB_URL,username:env.OBJYDB_SERVICE_USER,password:env.OBJYDB_SERVICE_PASSWORD,origin:u.origin,secure:u.protocol==='https:',sessionDays:7,trustLocalProxy:env.TRUST_LOCAL_PROXY==='true'};
 }

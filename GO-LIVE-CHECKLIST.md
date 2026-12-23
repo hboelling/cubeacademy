@@ -1,3 +1,11 @@
+## V44 – zusätzliche Admin-Abnahme vor Going-live
+
+- [ ] Native Collections, CAS, Template 1.1 und neues begrenztes V44-Servicekonto in Staging geprüft.
+- [ ] /admin mit echten bestätigten Betreiberkonten und TOTP auf Zielinfrastruktur getestet; normale Spieler/alte Admin-APIs ohne Rechte.
+- [ ] TOTP-Seeds im Vault, unabhängiger Audit-Key, Clock/NTP, Verlust-/Rotationsprozess.
+- [ ] Sperre/Sitzungswiderruf, Registrierungspause, Wettbewerbsanmeldung sowie Audit-Fehlerfälle und Restore getestet.
+- [ ] Datenschutz-Zweck, Audit-Retention und Zugriffe freigegeben; keine produktiven Daten in Vorschau.
+
 # Cube Academy – Go-live Checkliste (Stand V43.0.0)
 
 Ziel: öffentlicher Betrieb erst nach dokumentierter Abnahme. Checkboxen markieren keine Schätzung, sondern tatsächlich belegte Prüfungen. Verantwortliche, Datum, Umgebung und Nachweis bei der jeweiligen Abnahme ergänzen. Keine produktiven Zugangsdaten in diese Datei eintragen.

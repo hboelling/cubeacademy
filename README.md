@@ -1,3 +1,11 @@
+# V44.0.0 – Administration Center
+
+**Aktuelles Betreiberhandbuch:** [ADMINISTRATION-V44.md](ADMINISTRATION-V44.md). Die neue Administration ist unter /admin verfügbar. Bei einem Upgrade von V43 sind die neuen objyDB-Collections, ein separates eingeschränktes V44-Runtime-Konto und konfigurierte TOTP-Schlüssel zu beachten. Die V43-Hetzner-Anleitung bleibt für den allgemeinen Serveraufbau gültig; V44-Regeln haben Vorrang.
+
+[Release Notes V44](RELEASE-NOTES-V44.md) · [Testbericht V44](TEST-REPORT-V44.md)
+
+---
+
 # Cube Academy 43.0 – Closed Beta
 
 **V43:** [Beta-Betrieb](BETA-RUNBOOK.md) · [Release Notes](RELEASE-NOTES-V43.md) · [Security Review](SECURITY-REVIEW-V43.md)
