@@ -11,7 +11,7 @@
   <header class="legal-header"><a class="legal-brand" href="/" aria-label="Cube Academy – Startseite">cube<span>academy</span><small>DER WÜRFELTRAINER</small></a><a class="legal-back" href="/">Zur Cube Academy</a></header>
   <main id="content" class="legal-content">
     <h1>Datenschutz</h1>
-    <p class="lead">Informationen zur Verarbeitung von Daten in Cube Academy.</p>
+    <p class="lead">Welche Daten Cube Academy verarbeitet, wofür und wie lange. Stand: 23. Dezember 2026.</p>
     <section class="legal-callout">
       <h2>Datenschutzerklärung der SPOO Group GmbH</h2>
       <p>Die vollständige Datenschutzerklärung der SPOO Group für ihre Unternehmenswebsite finden Sie im Original unter dem folgenden Link. Die weiteren Hinweise auf dieser Seite erläutern die besonderen Funktionen der Cube Academy.</p>
@@ -24,18 +24,25 @@
     </section>
     <section>
       <h2>Bereitstellung der Anwendung</h2>
-      <p>Beim Aufruf der Anwendung werden technisch notwendige Verbindungsdaten, etwa die IP-Adresse und die angeforderte Ressource, an die bereitstellende Infrastruktur übertragen. Die konkrete Protokollierung richtet sich nach der Betriebskonfiguration des Hostingdienstes. Die Node.js-Anwendung erzeugt im Produktionsmodus datensparsame Betriebsprotokolle mit zufälliger Anfragekennung, Routenkategorie, Dauer und Ergebnis. Sie protokolliert dabei keine Anfragetexte, Sitzungswerte, E-Mail-Adressen oder IP-Adressen. Proxy-, Datenbank- und SMTP-Protokollierung sowie deren Aufbewahrung werden separat nach den tatsächlichen Betriebsbedingungen geregelt.</p>
+      <p>Beim Aufruf überträgt Ihr Browser technisch notwendige Verbindungsdaten, darunter die IP-Adresse. Ohne sie lässt sich die Seite nicht ausliefern. Kurzfristig dient die IP-Adresse im Arbeitsspeicher auch dazu, übermäßig viele Anfragen abzuwehren.</p>
+      <p>Das normale Zugriffsprotokoll enthält nur Zeitpunkt, Art, Ergebnis, Größe und Dauer einer Anfrage, keine IP-Adresse und keine aufgerufene Adresse. Bei technischen Fehlern speichert der Webserver zusätzlich IP-Adresse und aufgerufene Adresse. Wird die Seite über „http://“ oder „www.“ aufgerufen, speichert er bei der Weiterleitung IP-Adresse, aufgerufene Adresse, verweisende Seite und Browserkennung. Die Anwendung selbst protokolliert keine Anfragetexte, Sitzungswerte, E-Mail-Adressen oder IP-Adressen.</p>
       <p>Diese Version der Anwendung integriert keine eigenen Marketing- oder Webanalyse-Skripte. Die verlinkte Unternehmenswebsite ist ein eigenständiges Angebot.</p>
     </section>
     <section>
+      <h2>Hosting und Empfänger</h2>
+      <p>Anwendung, Datenbank und Mailserver laufen in Rechenzentren der Hetzner Online GmbH, Industriestraße 25, 91710 Gunzenhausen, an den Standorten Falkenstein und Nürnberg in Deutschland. Die Datenbank (objyDB) wird unter spoo.io betrieben. Die Verbindungen zwischen Browser, Anwendung, Datenbank und Mailserver sind verschlüsselt.</p>
+      <p>E-Mails werden an den Mailanbieter der Empfängerin oder des Empfängers zugestellt. Berechtigte Administratoren sehen Name, E-Mail-Adresse und Zustand der Konten und Einladungen. Eine Weitergabe zu Werbezwecken findet nicht statt. Die Anwendung übermittelt von sich aus keine Daten in Länder außerhalb der Europäischen Union.</p>
+    </section>
+    <section>
       <h2>Gastmodus und lokaler Spielstand</h2>
-      <p>Sie können auch ohne Konto trainieren. Lernfortschritt, Würfelzustände, Übungsdaten und Einstellungen werden für die Wiederaufnahme im lokalen Browserspeicher abgelegt. Die lokalen Daten lassen sich unter „Konto &amp; Datenschutz“ als JSON exportieren und zurücksetzen oder über die Website-Dateneinstellungen Ihres Browsers entfernen.</p>
+      <p>Während der geschlossenen Beta ist zum Trainieren ein Konto nötig. Steht der Gastmodus zur Verfügung, können Sie auch ohne Konto trainieren. Lernfortschritt, Würfelzustände, Übungsdaten und Einstellungen werden für die Wiederaufnahme im lokalen Browserspeicher abgelegt. Die lokalen Daten lassen sich unter „Konto &amp; Datenschutz“ als JSON exportieren und zurücksetzen oder über die Website-Dateneinstellungen Ihres Browsers entfernen.</p>
     <p>Freiwillig kann nach der Anmeldung eine Zusammenfassung bisheriger Gast-Lernfortschritte dem Konto zugeordnet werden. Die als Gast-Lernhistorie gekennzeichnete Übernahme enthält nur Lernziele, Grundlagenfortschritt und Lernpräferenz, keine Konto-XP oder Abzeichen. Der vollständige Gastspielstand verbleibt lokal. Die Feedback-Funktion erstellt lediglich einen E-Mail-Entwurf im eigenen Mailprogramm; erst der Nutzer versendet ihn.</p>
 </section>
     <section>
       <h2>Registrierung und Benutzerkonto</h2>
       <p>Bei aktiviertem Kontobetrieb werden zur Anmeldung und Kontoverwaltung Anzeigename, E-Mail-Adresse, eine gesalzene Passwortprüfsumme, Bestätigungs- und Rücksetzmerkmale sowie Sitzungsdaten verarbeitet. Die E-Mail-Adresse dient auch zum Versand von Bestätigungs- und Passwort-Rücksetznachrichten. Das Passwort wird nicht im Klartext gespeichert.</p>
       <p>Der Anmeldedienst verwendet ein technisch notwendiges Sitzungscookie (HttpOnly, SameSite=Strict; bei HTTPS zusätzlich Secure). Die vorgesehene Sitzungsdauer der Node.js-Anwendung beträgt sieben Tage; durch Abmelden wird die Sitzung widerrufen.</p>
+      <p>Name, E-Mail-Adresse und Passwort sind für ein Konto erforderlich. Ohne diese Angaben ist keine Registrierung möglich.</p>
     </section>
     <section>
       <h2>Lernprofil und Wettbewerbe</h2>
@@ -47,13 +54,37 @@
       <p>Die Erfassung eines echten Würfels ist freiwillig. Kamerabilder und ausgewählte Fotos werden für die Farberkennung im Browser verarbeitet. Die Anwendung überträgt für angemeldete Spieler erkannte Würfelfarben, Lösungsdaten und Prüfbeobachtungen an das eigene Backend, nicht die Foto- oder Videodateien.</p>
       <p>Die optionale Sprachsteuerung und Sprachausgabe verwenden die Sprachfunktionen des Browsers bzw. Betriebssystems. Je nach Browser kann dabei ein Dienst des Browser- oder Systemanbieters beteiligt sein. Cube Academy speichert keine Sprachaufzeichnungen im eigenen Backend. Kamera- und Mikrofonberechtigungen können in den Einstellungen des Browsers widerrufen werden.</p>
     </section>
-    <section><h2>Geschlossene Beta und Lernfeedback</h2><p>In der geschlossenen Beta werden freigegebene E-Mail-Adressen serverseitig geprüft. Neue Konten benötigen einen zeitlich begrenzten, an die Adresse gebundenen Einladungscode. Eine freiwillige Praxistest-Freigabe erlaubt die gruppierte Auswertung von Lernaufgaben; die freiwillige Beta-Rückmeldung enthält ausschließlich feste Auswahlwerte zur Verständlichkeit, zu Lernhindernissen und Verbesserungswünschen. Sie wird im Lernprofil gespeichert und kann dort entfernt werden. Nur konfigurierte Administratoren erhalten gruppierte Berichte; kleine Gruppen werden unterdrückt. Eine vollständige Anonymität ist dadurch nicht garantiert. Gast-Rückmeldungen werden nicht zentral ausgewertet. Es gibt keine automatische Telemetrie für die Beta.</p></section>
-    <section><h2>Kontoeinstellungen, Export und Löschanforderung</h2><p>Unter „Konto &amp; Datenschutz“ lassen sich Anzeigename, Ranglistensichtbarkeit, aktive Sitzungen und Passwort verwalten. Der persönliche JSON-Datenexport und die Löschanforderung benötigen eine erneute Passwortbestätigung. Nach einer Löschanforderung wird das Konto sofort gesperrt; verknüpfte persönliche Daten werden in einem kontrollierten Wartungsvorgang gelöscht oder aus gemeinsamen Spielobjekten entfernt. Aufbewahrung in Sicherungen und Protokollen richtet sich nach der Betriebskonfiguration. Die endgültige Bereinigung und die Bearbeitung nicht automatisch abgedeckter Daten erfolgen durch den Betreiber.</p></section>
+    <section><h2>Einladung zur geschlossenen Beta</h2><p>Zugang haben nur eingeladene Personen. Laden wir Sie ein, speichern wir Ihre E-Mail-Adresse, den Zeitpunkt der Einladung und das Ablaufdatum des Links. Ihre Adresse stammt in diesem Fall nicht von Ihnen selbst, sondern wurde von einem Administrator der Cube Academy eingetragen. Sie erhalten eine E-Mail mit einem zeitlich begrenzten, an Ihre Adresse gebundenen Link. Möchten Sie nicht teilnehmen, genügt eine Nachricht an den oben genannten Kontakt; dann entfernen wir die Einladung.</p></section>
+    <section><h2>Lernfeedback im Praxistest</h2><p>Eine freiwillige Praxistest-Freigabe erlaubt die gruppierte Auswertung von Lernaufgaben; die freiwillige Beta-Rückmeldung enthält ausschließlich feste Auswahlwerte zur Verständlichkeit, zu Lernhindernissen und Verbesserungswünschen. Sie wird im Lernprofil gespeichert und kann dort entfernt werden. Nur konfigurierte Administratoren erhalten gruppierte Berichte; kleine Gruppen werden unterdrückt. Eine vollständige Anonymität ist dadurch nicht garantiert. Gast-Rückmeldungen werden nicht zentral ausgewertet. Es gibt keine automatische Telemetrie für die Beta.</p></section>
+    <section><h2>Kontoeinstellungen, Export und Löschanforderung</h2><p>Unter „Konto &amp; Datenschutz“ lassen sich Anzeigename, Ranglistensichtbarkeit, aktive Sitzungen und Passwort verwalten. Der persönliche JSON-Datenexport und die Löschanforderung benötigen eine erneute Passwortbestätigung. Nach einer Löschanforderung wird das Konto sofort gesperrt; verknüpfte persönliche Daten werden in einem kontrollierten Wartungsvorgang gelöscht oder aus gemeinsamen Spielobjekten entfernt. Diesen Vorgang führt der Betreiber von Hand aus, spätestens innerhalb eines Monats.</p></section>
+    <section>
+      <h2>Aufbewahrungsfristen</h2>
+      <dl>
+        <dt>Konto, Lernstand, Duelle und Wettbewerbe</dt><dd>Bis zur Löschung des Kontos</dd>
+        <dt>Einladungen</dt><dd>Bis zur Löschung des Kontos, zum Entzug des Zugangs oder zum Ende der geschlossenen Beta</dd>
+        <dt>Abgelaufene Sitzungen und nie bestätigte Registrierungen</dt><dd>Bis zur nächsten Wartung durch den Betreiber</dd>
+        <dt>Verschlüsselte Sicherungen</dt><dd>Etwa 15 Tage. Gelöschte Daten können so lange noch in einer Sicherung enthalten sein</dd>
+        <dt>Protokolle des Webservers</dt><dd>Etwa 15 Tage</dd>
+        <dt>Protokoll der Verwaltungsaktionen</dt><dd>Für die Dauer des Betriebs, ohne Namen und E-Mail-Adressen, mit pseudonymen Kennungen</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Rechtsgrundlagen</h2>
+      <dl>
+        <dt>Konto, Lernprofil, Duelle, Wettbewerbe und Kontonachrichten</dt><dd>Durchführung des Nutzungsverhältnisses, Art. 6 Abs. 1 Buchst. b DSGVO</dd>
+        <dt>Einladungen</dt><dd>Unser Interesse, ausgewählte Testpersonen anzusprechen und den Zugang zu begrenzen, Art. 6 Abs. 1 Buchst. f DSGVO</dd>
+        <dt>Protokolle, Abwehr von Missbrauch, Sicherungen</dt><dd>Unser Interesse an einem sicheren und zuverlässigen Betrieb, Art. 6 Abs. 1 Buchst. f DSGVO</dd>
+        <dt>Öffentliche Rangliste, Praxistest-Freigabe und Beta-Rückmeldung</dt><dd>Ihre freiwillige Einwilligung, Art. 6 Abs. 1 Buchst. a DSGVO</dd>
+        <dt>Sitzungscookie und lokaler Browserspeicher</dt><dd>Technisch erforderlich für die gewünschte Funktion, § 25 Abs. 2 Nr. 2 TDDDG</dd>
+      </dl>
+      <p>Einwilligungen können Sie jederzeit für die Zukunft widerrufen, in der Regel direkt in der Anwendung. Automatisierte Entscheidungen mit rechtlicher Wirkung finden nicht statt.</p>
+    </section>
     <section>
       <h2>Ihre Rechte und Anfragen</h2>
-      <p>Sie können sich für Auskunft, Berichtigung, Löschung, Einschränkung oder Übertragung Ihrer personenbezogenen Daten sowie gegebenenfalls für Widerspruch und Widerruf an den oben genannten Kontakt wenden. Sie haben außerdem das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren.</p>
+      <p>Sie können sich für Auskunft, Berichtigung, Löschung, Einschränkung oder Übertragung Ihrer personenbezogenen Daten sowie gegebenenfalls für Widerspruch und Widerruf an den oben genannten Kontakt wenden. Einer Verarbeitung, die auf unseren berechtigten Interessen beruht, können Sie aus Gründen Ihrer besonderen Situation widersprechen (Art. 21 DSGVO).</p>
+      <p>Sie haben außerdem das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren. Für uns zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg.</p>
     </section>
-    <p class="legal-reference">Diese technischen Hinweise ergänzen die verlinkte Unternehmens-Datenschutzerklärung. Für den produktiven Kontobetrieb sind die Angaben zu Hosting, Empfängern, Rechtsgrundlagen und Aufbewahrungsfristen entsprechend der konkreten Betriebskonfiguration zu vervollständigen.</p>
+    <p class="legal-reference">Diese Hinweise gelten für cubeacademy.net und ergänzen die verlinkte Unternehmens-Datenschutzerklärung.</p>
   </main>
   <footer class="legal-footer"><span>© SPOO Group GmbH</span><nav aria-label="Rechtliches"><a href="/">Cube Academy</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html" aria-current="page">Datenschutz</a></nav></footer>
 </body>

@@ -32,6 +32,7 @@ address { font-style: normal; }
 .legal-button { display: inline-block; padding: 10px 16px; background: var(--accent); color: #17200b; font-weight: 700; border-radius: 7px; text-decoration: none; line-height: 1.45; }
 .legal-button:hover { background: #e8ff9b; color: #17200b; }
 dl { margin: 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px 20px; }
+dl + p { margin-top: 16px; }
 dt { color: var(--muted); }
 dd { margin: 0; overflow-wrap: anywhere; }
 .legal-reference { color: var(--muted); font-size: .95rem; padding-top: 20px; border-top: 1px solid var(--line); }

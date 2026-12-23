@@ -31,5 +31,6 @@ test('Imprint data and privacy information match sourced business details and do
  const imprint=await source('impressum.html'),privacy=await source('datenschutz.html');
  for(const item of ['Heinz-Joachim Bölling','HRB 260821','DE 151412006','Amtsgericht Freiburg','Verbraucherstreitbeilegung'])assert.ok(imprint.includes(item),item);
  assert.doesNotMatch(imprint,/ec\.europa\.eu\/consumers\/odr/);
- for(const item of ['Gastmodus','objyDB','Sitzungscookie','Kamera, Fotos und Sprachcoach','Aufbewahrungsfristen','Datenschutzerklärung der SPOO Group öffnen'])assert.ok(privacy.includes(item),item);
+ for(const item of ['Gastmodus','objyDB','Sitzungscookie','Kamera, Fotos und Sprachcoach','Aufbewahrungsfristen','Datenschutzerklärung der SPOO Group öffnen','Hetzner Online GmbH','Einladung zur geschlossenen Beta','Rechtsgrundlagen','Baden-Württemberg'])assert.ok(privacy.includes(item),item);
+ assert.doesNotMatch(privacy,/zu vervollständigen|Betriebskonfiguration/);
 });

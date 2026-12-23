@@ -135,7 +135,7 @@ test('Settings template 1.0 is upgraded additively, stored settings stay unchang
 
 test('Invitation text names address and Berlin expiry; the client accepts exactly this link format',async()=>{
  const code=issueBetaInvite({db:'cubeacademy',beta:closed(guest)},guest,7,Date.UTC(2026,11,23,12)),mail=invitation({origin:'https://cube.example.invalid',to:guest,code,expiresAt:Date.UTC(2026,11,30,12)});
- assert.ok(mail.text.includes(guest)&&mail.text.includes(mail.link));assert.match(mail.text,/30\. Dezember 2026/);assert.match(mail.text,/13:00/);
+ assert.ok(mail.text.includes(guest)&&mail.text.includes(mail.link));assert.match(mail.text,/30\. Dezember 2026/);assert.match(mail.text,/13:00/);assert.ok(mail.text.endsWith('https://cube.example.invalid/datenschutz.html'));
  const {readFile}=await import('node:fs/promises');
  const pattern=(await readFile(new URL('../src/main.js',import.meta.url),'utf8')).match(/h\.match\(\/(\^#invite=.+?\$)\/\)/)[1];
  assert.equal(new URL(mail.link).hash.match(new RegExp(pattern))[1],code);
