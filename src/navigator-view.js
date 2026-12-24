@@ -109,9 +109,9 @@ export const NavigatorView={
    </section>
    <section class="panel transfer-arena">
     <div class="bp-arena-head"><div><h2>Dein Würfel</h2><small>{{account?'Fortschritt im Konto gespeichert':'Fortschritt lokal gespeichert'}}</small></div><button class="btn subtle" @click="resetView">Ansicht zurücksetzen</button></div>
-    <div ref="host" class="bp-stage" role="img" aria-label="Interaktive dreidimensionale Würfelansicht"></div><p class="bp-view-tip">{{ready?'Ziehe zur Ansicht aus anderen Richtungen. Weiß bleibt der obere Bezugspunkt.':'Verwende das Würfelnetz.'}}</p>
+    <TurnDock v-if="active&&!v.block" :pad="false" note="Wähle dein Teilziel"/><div ref="host" class="bp-stage dock-cube" role="img" aria-label="Interaktive dreidimensionale Würfelansicht"></div><p class="bp-view-tip">{{ready?'Ziehe zur Ansicht aus anderen Richtungen. Weiß bleibt der obere Bezugspunkt.':'Verwende das Würfelnetz.'}}</p>
     <div class="transfer-net"><BeginnerNet :state="picture"/></div>
-    <template v-if="active&&v.block"><h3>Ebenen drehen</h3><TurnControls :disabled="locked" :highlight="nextStep?.move" @turn="m=>act('turn',{move:m})" @focus="focus"/><p class="bp-view-tip">Drehrichtung immer beim Blick direkt auf die gewählte Mitte.</p></template>
+    <template v-if="active&&v.block"><h3>Ebenen drehen</h3><TurnControls :why="explain?.reason" :disabled="locked" :highlight="nextStep?.move" @turn="m=>act('turn',{move:m})" @focus="focus"/><p class="bp-view-tip">Drehrichtung immer beim Blick direkt auf die gewählte Mitte.</p></template>
     <label class="alg-tempo">Drehtempo <select v-model="tempo" :disabled="locked"><option value="normal">Normal</option><option value="slow">Langsam</option></select></label>
     <div v-if="v?.comparison" class="nav-compare-results"><h3>Wirkung ab demselben Startbild</h3><div class="alg-nets"><article v-for="(o,i) in v.comparison.options" :key="i"><strong>Folge {{i?'B':'A'}} · {{o.turns}} Drehungen</strong><BeginnerNet :state="o.state"/><p>{{o.before}} → {{o.after}} / {{o.total}} Zielmerkmale</p><small>{{o.reached?'Ziel erreicht':'Ziel noch offen'}}</small><p v-if="o.lost.length">Verloren: {{labels(o.lost)}}</p></article></div><p class="bp-view-tip">Kürzer ist nicht automatisch besser. Prüfe Zielerreichung und erhaltene Teilziele.</p></div>
    </section>

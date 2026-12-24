@@ -85,10 +85,10 @@ export const IndependenceView={
  </section>
  <section class="self-work method-grid">
   <div class="panel method-cube"><div class="method-title"><div><span class="eyebrow">{{practicing?phaseName(active.scope):'WÜRFELANSICHT'}}</span><h2>{{practicing?(guided?'Dein Trainingswürfel':'Dein unabhängiger Versuch'):'Dein Würfel'}}</h2></div><button class="btn outline" @click="resetView">Ansicht zurücksetzen</button></div>
-   <div ref="host" class="method-scene" aria-label="Interaktiver 3D-Trainingswürfel"></div>
+   <div ref="host" class="method-scene dock-cube" aria-label="Interaktiver 3D-Trainingswürfel"></div>
    <div class="method-buttons self-cube-controls"><button class="btn outline" @click="faceView('U')">Weiß ansehen</button><button class="btn outline" @click="faceView('D')">Gelb ansehen</button><span v-if="active">{{v.turns}} / {{MAX_MOVES}} Zugaktionen</span></div>
    <template v-if="practicing">
-    <div class="method-move-grid"><template v-for="face in faces" :key="face"><span><i :style="{background:colors[face]}"></i>{{colorNames[face]}}</span><button v-for="suffix in suffixes" :key="suffix" class="move-btn" :disabled="locked" :aria-label="names[face]+' '+(suffix==='2'?'180 Grad':suffix===&quot;'&quot;?'gegen Uhrzeigersinn':'im Uhrzeigersinn')" @click="act('turn',{move:face+suffix})">{{face+suffix}}</button></template></div>
+    <TurnDock :disabled="locked" :highlight="guided&&help===3?nextMove:null" :next="guided&&help===3&&analysis?nextMove:null" :can-undo="guided?!(locked||!v.stack.length):null" note="Wähle eine Drehung" @turn="m=>act('turn',{move:m})" @next="m=>act('turn',{move:m})" @undo="act('undo')"/><div class="method-move-grid dock-alt"><template v-for="face in faces" :key="face"><span><i :style="{background:colors[face]}"></i>{{colorNames[face]}}</span><button v-for="suffix in suffixes" :key="suffix" class="move-btn" :disabled="locked" :aria-label="names[face]+' '+(suffix==='2'?'180 Grad':suffix===&quot;'&quot;?'gegen Uhrzeigersinn':'im Uhrzeigersinn')" @click="act('turn',{move:face+suffix})">{{face+suffix}}</button></template></div>
     <div class="method-buttons"><button v-if="guided" class="btn outline" :disabled="locked||!v.stack.length" @click="act('undo')">Rückgängig</button><button class="btn outline" :disabled="locked" @click="act('abandon')">Versuch beenden</button></div>
    </template>
   </div>

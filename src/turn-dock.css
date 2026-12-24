@@ -1,0 +1,52 @@
+/* Mobile turn bar: cube and turn buttons stay on screen together. No effect on wide screens. */
+.turn-dock{display:none}
+@media(max-width:850px){
+ .turn-dock{display:grid;gap:6px;position:fixed;z-index:15;left:0;right:0;bottom:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#151b27;border-top:1px solid var(--line)}
+ .turn-dock button{touch-action:manipulation;-webkit-user-select:none;user-select:none;font:inherit;color:var(--text);cursor:pointer}
+ .turn-dock button:disabled{opacity:.45;cursor:default}
+ .turn-dock button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+ .dock-bar{display:flex;align-items:stretch;gap:6px;min-width:0}
+ .dock-tool{flex:0 0 44px;height:44px;padding:0;font-size:17px!important;font-weight:700!important;background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+ .dock-tool.armed{background:var(--accent);color:var(--dark)!important;border-color:var(--accent)}
+ .dock-next{flex:1 1 auto;min-width:0;height:44px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);color:var(--dark)!important;font-size:15px!important;font-weight:750!important;border:0;border-radius:9px;white-space:nowrap}
+ .dock-next i,.dock-label i{width:13px;height:13px;border-radius:3px;border:1px solid #0008;flex:none}
+ .dock-note{flex:1 1 auto;min-width:0;align-self:center;text-align:center;font-size:14px;line-height:1.3;color:var(--muted)}
+ .dock-why{margin:0;max-height:24vh;overflow:auto;font-size:15px;line-height:1.45;color:#dce7d7}
+ .dock-pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%;max-width:620px;margin:auto}
+ .dock-face{display:grid;gap:5px;align-content:start}
+ .dock-label{display:flex;align-items:center;justify-content:center;gap:5px;min-height:24px;padding:0;background:none;border:0;font-size:14px!important;font-weight:750!important}
+ .dock-turn{height:44px;padding:0;background:var(--panel2);border:1px solid #46526a;border-radius:9px;font-size:21px!important;line-height:1}
+ .dock-turn:active:not(:disabled){background:#3a465c}
+ .dock-turn.recommended,.dock-tool.recommended{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--accent)!important}
+
+ main.dock-on .dock-alt{display:none!important}
+ main.dock-on .mobile-next-coach{display:none}
+ main.dock-cube-on .orbit-tip{display:none}
+ main.dock-cube-on .arena{isolation:auto}
+ main.dock-cube-on .arena-top{position:static;padding:12px 14px}
+ main.dock-cube-on{--dock-cube-h:clamp(150px,30vh,290px);--dock-cube-h:clamp(150px,30svh,290px)}
+ main.dock-cube-on .dock-cube{position:fixed!important;z-index:14;left:0;right:0;top:auto;bottom:var(--dock-h,170px);width:auto!important;height:var(--dock-cube-h)!important;min-height:0!important;max-width:none;margin:0!important;border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#2b394c,#121925 75%);box-shadow:0 -10px 24px #0007}
+ main.dock-cube-on .dock-cube canvas{display:block;width:100%!important;height:100%!important;max-width:none}
+ main.dock-cube-on .dock-cube>.stage{height:100%!important;min-height:0;margin:0}
+ main.dock-on~.site-footer{padding-bottom:calc(var(--dock-space,190px) + 24px)}
+ main.dock-cube-on~.site-footer{--dock-space:calc(190px + 30vh)}
+
+ /* While practising, the head of the page shrinks so the task itself comes first. */
+ main.dock-on :is(.bp-head,.method-header,.intro,.journey-head,.duel-heading,.competition-heading){margin:0 0 8px;gap:8px;padding-block:0}
+ main.dock-on :is(.bp-head,.method-header,.intro,.journey-head,.duel-heading,.competition-heading) h1{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;margin:0}
+ main.dock-on :is(.bp-head,.method-header,.intro,.journey-head,.duel-heading,.competition-heading) :is(p,.eyebrow,.kicker){display:none}
+ main.dock-on .why-mode{padding:0 12px;margin-bottom:8px}
+ main.dock-on .why-mode .why-lead{display:none}
+ main.dock-on .why-mode summary{padding:9px 0}
+ main.dock-on :is(.sp-stats,.il-summary,.method-overview,.learning-strip,.why-coach){display:none}
+ main.dock-on .method-visual{grid-template-columns:minmax(0,1fr)}
+ main.dock-on .method-visual>*{min-width:0;max-width:100%}
+ main.dock-on .method-cube-head{flex-wrap:wrap}
+ /* The cube is in the dock, so the task comes before the remains of the cube panel. */
+ main.dock-cube-on :is(.method-visual,.method-cube,.il-arena,.pilot-cube,.journey-cube,.tech-arena,.lab-simulation){order:1}
+ main.dock-cube-on.strategy-page .sp-arena{order:1}
+ main.dock-cube-on .tech-lessons{order:2}
+ .shell:has(main.dock-on:not([style*="none"])) .topbar{padding-block:8px;gap:8px}
+ .shell:has(main.dock-on:not([style*="none"])) .topbar .brand>span:last-child{display:none}
+}
+@media(max-width:400px){.dock-bar{gap:5px}.dock-tool{flex-basis:40px}.dock-next{padding:0 4px;gap:5px;font-size:14px!important}}

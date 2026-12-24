@@ -86,7 +86,7 @@ export const WorkshopView={
    </section>
    <section class="panel ws-cube">
     <div class="bp-arena-head"><div><h2>Übungswürfel</h2><small>{{account?'Fortschritt im Konto gespeichert':'Fortschritt lokal gespeichert'}}</small></div><button class="btn subtle" :disabled="blocked" @click="resetView">Ansicht zurücksetzen</button></div>
-    <div ref="host" class="bp-stage" role="img" aria-label="Dreidimensionale Würfelansicht"></div><p class="bp-view-tip">{{ready?'Ziehe zur Ansicht aus anderen Richtungen.':'Nutze das Würfelnetz und die Drehtasten.'}}</p>
+    <TurnDock v-if="active&&active.phase==='check'&&!finished" :pad="false" note="Beantworte die Frage"/><div ref="host" class="bp-stage dock-cube" role="img" aria-label="Dreidimensionale Würfelansicht"></div><p class="bp-view-tip">{{ready?'Ziehe zur Ansicht aus anderen Richtungen.':'Nutze das Würfelnetz und die Drehtasten.'}}</p>
     <div class="ws-nets"><div><strong>{{playing?'Animation':'Aktueller Würfel'}}</strong><BeginnerNet :state="display" :marked="piece?.indices||[]" /></div><div v-if="task?.target&&(active.phase==='mini'||active.phase==='check')"><strong>Zielbild</strong><BeginnerNet :state="task.target" /></div></div>
     <template v-if="task&&active.phase!=='check'&&!finished"><div class="bp-controls-head"><h3>Ebenen drehen</h3><label>Drehtempo <select v-model="motion" :disabled="blocked"><option value="normal">Normal</option><option value="slow">Langsam</option></select></label></div><TurnControls :disabled="blocked" :highlight="arrow" @turn="m=>action('turn',{move:m})" @focus="focus"/><p class="bp-view-tip">Die Drehrichtung gilt beim direkten Blick auf die gewählte Mittelfarbe.</p></template>
    </section>
